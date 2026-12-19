@@ -1,0 +1,112 @@
+{
+    "dataset": "dataguard_final_test_dataset.csv",
+    "total_rows": 123,
+    "total_columns": 6,
+    "total_findings": 10,
+    "evaluation_method": "Controlled evaluation using manually verified ground-truth row labels.",
+    "overall_metrics": {
+        "true_positives": 16,
+        "false_positives": 0,
+        "false_negatives": 0,
+        "true_negatives": 722,
+        "accuracy": 100.0,
+        "precision": 100.0,
+        "recall": 100.0,
+        "f1_score": 100.0,
+        "specificity": 100.0,
+        "false_positive_rate": 0.0,
+        "macro_average": {
+            "accuracy": 100.0,
+            "precision": 100.0,
+            "recall": 100.0,
+            "f1_score": 100.0,
+            "specificity": 100.0,
+            "false_positive_rate": 0.0
+        }
+    },
+    "confusion_matrix": {
+        "true_positives": 16,
+        "false_positives": 0,
+        "false_negatives": 0,
+        "true_negatives": 722
+    },
+    "per_category_metrics": {
+        "Missing Values": {
+            "true_positives": 6,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "true_negatives": 117,
+            "accuracy": 100.0,
+            "precision": 100.0,
+            "recall": 100.0,
+            "f1_score": 100.0,
+            "specificity": 100.0,
+            "false_positive_rate": 0.0
+        },
+        "Duplicate Rows": {
+            "true_positives": 3,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "true_negatives": 120,
+            "accuracy": 100.0,
+            "precision": 100.0,
+            "recall": 100.0,
+            "f1_score": 100.0,
+            "specificity": 100.0,
+            "false_positive_rate": 0.0
+        },
+        "Blank Text Values": {
+            "true_positives": 1,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "true_negatives": 122,
+            "accuracy": 100.0,
+            "precision": 100.0,
+            "recall": 100.0,
+            "f1_score": 100.0,
+            "specificity": 100.0,
+            "false_positive_rate": 0.0
+        },
+        "Whitespace": {
+            "true_positives": 3,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "true_negatives": 120,
+            "accuracy": 100.0,
+            "precision": 100.0,
+            "recall": 100.0,
+            "f1_score": 100.0,
+            "specificity": 100.0,
+            "false_positive_rate": 0.0
+        },
+        "Infinite Values": {
+            "true_positives": 1,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "true_negatives": 122,
+            "accuracy": 100.0,
+            "precision": 100.0,
+            "recall": 100.0,
+            "f1_score": 100.0,
+            "specificity": 100.0,
+            "false_positive_rate": 0.0
+        },
+        "Statistical Outliers": {
+            "true_positives": 2,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "true_negatives": 121,
+            "accuracy": 100.0,
+            "precision": 100.0,
+            "recall": 100.0,
+            "f1_score": 100.0,
+            "specificity": 100.0,
+            "false_positive_rate": 0.0
+        }
+    },
+    "performance": {
+        "execution_time_seconds": 0.0832,
+        "rows_per_second": 1478.56,
+        "dataset_memory_mb": 0.03
+    }
+}

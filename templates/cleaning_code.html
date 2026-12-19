@@ -1,0 +1,668 @@
+
+{% extends "base.html" %}
+
+{% block title %}Data Cleaning Code | DataLens{% endblock %}
+
+{% block head %}
+<style>
+    .cleaning-page {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .page-header h1 {
+        font-size: 25px;
+        margin-bottom: 7px;
+    }
+
+    .page-header p {
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .cleaning-intro {
+        background: #F5F8F5;
+        border: 1px solid #E7EEE8;
+        border-radius: 10px;
+        padding: 15px 18px;
+    }
+
+    .cleaning-intro h3 {
+        font-size: 14px;
+        color: var(--primary-dark);
+        margin-bottom: 5px;
+        font-weight: 600;
+    }
+
+    .cleaning-intro p {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .dataset-info {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 17px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .dataset-info h3 {
+        font-size: 14px;
+        margin-bottom: 5px;
+        overflow-wrap: anywhere;
+    }
+
+    .dataset-info p {
+        font-size: 12px;
+        color: var(--muted);
+    }
+
+    .code-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .cleaning-code-header {
+        padding: 18px 20px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .cleaning-code-header h3 {
+        font-size: 15px;
+        margin-bottom: 5px;
+    }
+
+    .cleaning-code-header p {
+        font-size: 12px;
+        color: var(--muted);
+    }
+
+    .copy-code-btn {
+        background: var(--primary);
+        color: white;
+        border: none;
+        border-radius: 7px;
+        padding: 9px 15px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .copy-code-btn:hover {
+        background: var(--primary-dark);
+    }
+
+    .code-wrapper {
+        background: #17211B;
+        overflow-x: auto;
+        max-height: 650px;
+    }
+
+    .code-content {
+        color: #D8E5DB;
+        font-family: Consolas, Monaco, monospace;
+        font-size: 12px;
+        line-height: 1.75;
+        padding: 22px;
+        white-space: pre;
+        min-width: max-content;
+        margin: 0;
+    }
+
+    .cleaning-footer {
+        padding: 14px 20px;
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .empty-state {
+        background: var(--surface);
+        border: 1px dashed var(--border);
+        border-radius: 12px;
+        padding: 55px 20px;
+        text-align: center;
+    }
+
+    .empty-icon {
+        font-size: 35px;
+        margin-bottom: 13px;
+    }
+
+    .empty-state h3 {
+        font-size: 17px;
+        margin-bottom: 8px;
+    }
+
+    .empty-state p {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.6;
+        max-width: 440px;
+        margin: 0 auto 18px;
+    }
+
+    .primary-btn {
+        display: inline-block;
+        background: var(--primary);
+        color: white;
+        text-decoration: none;
+        border-radius: 7px;
+        padding: 10px 17px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .primary-btn:hover {
+        background: var(--primary-dark);
+    }
+
+    .loading-state {
+        text-align: center;
+        padding: 40px;
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .hidden {
+        display: none !important;
+    }
+
+    @media (max-width: 600px) {
+        .cleaning-code-header {
+            align-items: flex-start;
+        }
+
+        .copy-code-btn {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="cleaning-page">
+
+    <div class="page-header">
+        <h1>Data Cleaning Code</h1>
+        <p>Generate an executable Pandas preprocessing script using your dataset's quality analysis.</p>
+    </div>
+
+    <div class="cleaning-intro">
+        <h3>Automated Cleaning Script Generation</h3>
+        <p>
+            DataLens generates a reusable Python script using the actual
+            columns and quality findings from your dataset. Copy the script,
+            run it in Python, and save your cleaned dataset separately.
+        </p>
+    </div>
+
+    <div id="loadingState" class="loading-state">
+        Loading your active dataset...
+    </div>
+
+    <div id="emptyState" class="empty-state hidden">
+        <div class="empty-icon">⌘</div>
+        <h3>No analyzed dataset available</h3>
+        <p>
+            Upload a dataset and run Quality Analysis from your Dashboard.
+            Your generated cleaning code will appear here.
+        </p>
+        <a href="/" class="primary-btn">Go to Dashboard</a>
+    </div>
+
+    <div id="cleaningContent" class="hidden">
+
+        <div class="dataset-info">
+            <div>
+                <h3 id="datasetName">Dataset</h3>
+                <p id="datasetDetails"></p>
+            </div>
+            <a href="/" class="primary-btn">Analyze Another Dataset</a>
+        </div>
+
+        <div class="code-card">
+            <div class="cleaning-code-header">
+                <div>
+                    <h3>Generated Python Script</h3>
+                    <p id="cleaningCodeDescription">Executable Pandas cleaning script</p>
+                </div>
+                <button class="copy-code-btn" id="copyCodeBtn">
+                    Copy Code
+                </button>
+            </div>
+
+            <div class="code-wrapper">
+                <pre class="code-content" id="cleaningCode"></pre>
+            </div>
+
+            <div class="cleaning-footer">
+                The script reads your original CSV and creates a separate
+                cleaned CSV. Review the generated operations before running
+                them, especially numeric conversion and missing-value imputation.
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const loadingState = document.getElementById("loadingState");
+    const emptyState = document.getElementById("emptyState");
+    const cleaningContent = document.getElementById("cleaningContent");
+    const cleaningCode = document.getElementById("cleaningCode");
+    const copyCodeBtn = document.getElementById("copyCodeBtn");
+
+    function showEmptyState() {
+        loadingState.classList.add("hidden");
+        cleaningContent.classList.add("hidden");
+        emptyState.classList.remove("hidden");
+    }
+
+    function showCleaningContent() {
+        loadingState.classList.add("hidden");
+        emptyState.classList.add("hidden");
+        cleaningContent.classList.remove("hidden");
+    }
+
+    function generateCleaningCode(findings, originalFilename) {
+
+        const ruleMap = {};
+
+        findings.forEach(finding => {
+            const ruleId = String(finding.rule_id || "").toUpperCase();
+
+            if (!ruleMap[ruleId]) {
+                ruleMap[ruleId] = [];
+            }
+
+            ruleMap[ruleId].push(finding);
+        });
+
+        const getColumns = ruleIds => {
+            const columns = new Set();
+
+            ruleIds.forEach(ruleId => {
+                (ruleMap[ruleId] || []).forEach(finding => {
+                    (finding.affected_columns || []).forEach(column => {
+                        columns.add(String(column));
+                    });
+                });
+            });
+
+            return [...columns];
+        };
+
+        const py = value => JSON.stringify(value);
+
+        const code = [];
+
+        const addSection = (title, lines) => {
+            if (lines.length) {
+                code.push("");
+                code.push("# " + title);
+                code.push(...lines);
+            }
+        };
+
+        const missingColumns = getColumns(["DQ002"]);
+        const duplicateColumns = getColumns(["DQ003"]);
+        const emptyColumns = getColumns(["DQ004"]);
+        const blankColumns = getColumns(["DQ006"]);
+        const whitespaceColumns = getColumns(["DQ007"]);
+        const infiniteColumns = getColumns(["DQ008"]);
+        const outlierColumns = getColumns(["DQ009"]);
+        const domainColumns = getColumns(["DQ012"]);
+        const placeholderColumns = getColumns(["DQ013"]);
+        const numericColumns = getColumns(["DQ014"]);
+        const categoryColumns = getColumns(["DQ015"]);
+
+        const customFindings = findings.filter(finding =>
+            String(finding.rule_id || "").toUpperCase().startsWith("CUSTOM")
+        );
+
+        code.push("# =====================================================");
+        code.push("# DATALENS - AUTOMATED DATA CLEANING SCRIPT");
+        code.push("# Generated using your DataLens quality analysis");
+        code.push("# =====================================================");
+        code.push("");
+        code.push("import pandas as pd");
+        code.push("import numpy as np");
+        code.push("");
+        code.push("# Update these file paths if needed.");
+        code.push(`INPUT_FILE = ${py(originalFilename || "your_dataset.csv")}`);
+        code.push('OUTPUT_FILE = "cleaned_dataset.csv"');
+        code.push("");
+        code.push("# Missing-value imputation settings.");
+        code.push("IMPUTE_NUMERIC_WITH_MEDIAN = True");
+        code.push("IMPUTE_CATEGORICAL_WITH_MODE = True");
+        code.push("");
+        code.push("# Values treated as missing placeholders.");
+        code.push("MISSING_PLACEHOLDERS = [");
+        code.push('    "ERROR", "UNKNOWN", "N/A", "NA", "NULL", "NONE", "NAN", "NAT"');
+        code.push("]");
+        code.push("");
+        code.push("# Load the original dataset.");
+        code.push("df = pd.read_csv(INPUT_FILE, low_memory=False)");
+        code.push("");
+        code.push('print("\\nOriginal dataset shape:", df.shape)');
+        code.push('print("Original missing values:", int(df.isna().sum().sum()))');
+        code.push("");
+        code.push("# Keep a copy of the original data for comparison.");
+        code.push("original_rows = len(df)");
+        code.push("original_columns = len(df.columns)");
+        code.push("");
+
+        // DQ003
+        addSection("DQ003 - DUPLICATE RECORDS", duplicateColumns.length || ruleMap["DQ003"] ? [
+            "# Remove exact duplicate records.",
+            "before = len(df)",
+            "df = df.drop_duplicates().copy()",
+            'print("Duplicate records removed:", before - len(df))'
+        ] : []);
+
+        // DQ004
+        addSection("DQ004 - ENTIRELY EMPTY COLUMNS", emptyColumns.length ? [
+            `empty_columns = ${py(emptyColumns)}`,
+            "columns_to_drop = [",
+            "    col for col in empty_columns",
+            "    if col in df.columns and df[col].isna().all()",
+            "]",
+            "df = df.drop(columns=columns_to_drop).copy()",
+            'print("Empty columns removed:", columns_to_drop)'
+        ] : []);
+
+        // DQ005
+        addSection("DQ005 - ENTIRELY EMPTY ROWS", ruleMap["DQ005"] ? [
+            "before = len(df)",
+            "df = df.dropna(how='all').copy()",
+            'print("Empty rows removed:", before - len(df))'
+        ] : []);
+
+        // DQ006
+        addSection("DQ006 - BLANK TEXT VALUES", blankColumns.length ? [
+            `blank_columns = ${py(blankColumns)}`,
+            "for col in blank_columns:",
+            "    if col in df.columns:",
+            "        df[col] = df[col].replace(r'^\\s*$', np.nan, regex=True)",
+            'print("Blank values converted to missing values.")'
+        ] : []);
+
+        // DQ007
+        addSection("DQ007 - WHITESPACE CLEANING", whitespaceColumns.length ? [
+            `whitespace_columns = ${py(whitespaceColumns)}`,
+            "for col in whitespace_columns:",
+            "    if col in df.columns:",
+            "        if (",
+            "            pd.api.types.is_object_dtype(df[col])",
+            "            or pd.api.types.is_string_dtype(df[col])",
+            "        ):",
+            "            df[col] = df[col].str.strip()",
+            'print("Whitespace cleaning completed.")'
+        ] : []);
+
+        // DQ008
+        addSection("DQ008 - INFINITE VALUES", infiniteColumns.length ? [
+            `infinite_columns = ${py(infiniteColumns)}`,
+            "for col in infinite_columns:",
+            "    if col in df.columns and pd.api.types.is_numeric_dtype(df[col]):",
+            "        df[col] = df[col].replace([np.inf, -np.inf], np.nan)",
+            'print("Infinite values replaced with NaN.")'
+        ] : []);
+
+        // DQ013
+        addSection("DQ013 - PLACEHOLDER VALUES", placeholderColumns.length ? [
+            `placeholder_columns = ${py(placeholderColumns)}`,
+            "for col in placeholder_columns:",
+            "    if col in df.columns:",
+            "        if (",
+            "            pd.api.types.is_object_dtype(df[col])",
+            "            or pd.api.types.is_string_dtype(df[col])",
+            "        ):",
+            "            df[col] = df[col].replace(",
+            "                MISSING_PLACEHOLDERS, np.nan, regex=False",
+            "            )",
+            'print("Recognized placeholder values replaced.")'
+        ] : []);
+
+        // DQ014
+        addSection("DQ014 - INVALID NUMERIC VALUES", numericColumns.length ? [
+            `numeric_columns = ${py(numericColumns)}`,
+            "for col in numeric_columns:",
+            "    if col in df.columns:",
+            "        df[col] = pd.to_numeric(df[col], errors='coerce')",
+            'print("Invalid numeric entries converted to NaN.")'
+        ] : []);
+
+        // DQ015
+        addSection("DQ015 - CATEGORY FORMATTING", categoryColumns.length ? [
+            `category_columns = ${py(categoryColumns)}`,
+            "for col in category_columns:",
+            "    if col in df.columns:",
+            "        if (",
+            "            pd.api.types.is_object_dtype(df[col])",
+            "            or pd.api.types.is_string_dtype(df[col])",
+            "        ):",
+            "            df[col] = (",
+            "                df[col].astype('string')",
+            "                .str.strip()",
+            "                .str.replace(r'\\s+', ' ', regex=True)",
+            "                .str.casefold()",
+            "            )",
+            'print("Category formatting standardized.")'
+        ] : []);
+
+        // DQ002
+        addSection("DQ002 - MISSING VALUE HANDLING", missingColumns.length ? [
+            `missing_columns = ${py(missingColumns)}`,
+            "for col in missing_columns:",
+            "    if col not in df.columns:",
+            "        continue",
+            "",
+            "    if df[col].isna().sum() == 0:",
+            "        continue",
+            "",
+            "    if (",
+            "        IMPUTE_NUMERIC_WITH_MEDIAN",
+            "        and pd.api.types.is_numeric_dtype(df[col])",
+            "    ):",
+            "        median_value = df[col].median()",
+            "        if pd.notna(median_value):",
+            "            df[col] = df[col].fillna(median_value)",
+            "",
+            "    elif IMPUTE_CATEGORICAL_WITH_MODE:",
+            "        modes = df[col].mode(dropna=True)",
+            "        if not modes.empty:",
+            "            df[col] = df[col].fillna(modes.iloc[0])",
+            "",
+            'print("Missing-value handling completed.")'
+        ] : []);
+
+        // DQ009
+        addSection("DQ009 - STATISTICAL OUTLIERS (REVIEW)", outlierColumns.length ? [
+            "# Outliers are reported, not automatically deleted.",
+            `outlier_columns = ${py(outlierColumns)}`,
+            "for col in outlier_columns:",
+            "    if col not in df.columns:",
+            "        continue",
+            "    values = pd.to_numeric(df[col], errors='coerce').dropna()",
+            "    if len(values) < 5:",
+            "        continue",
+            "    q1 = values.quantile(0.25)",
+            "    q3 = values.quantile(0.75)",
+            "    iqr = q3 - q1",
+            "    if iqr == 0:",
+            "        continue",
+            "    lower = q1 - 1.5 * iqr",
+            "    upper = q3 + 1.5 * iqr",
+            "    mask = (df[col] < lower) | (df[col] > upper)",
+            "    print(f'{col}: {int(mask.sum())} potential outliers')"
+        ] : []);
+
+        // DQ012
+        addSection("DQ012 - DOMAIN VALIDATION (REVIEW)", domainColumns.length ? [
+            "# These values require domain-specific verification.",
+            `domain_columns = ${py(domainColumns)}`,
+            "for col in domain_columns:",
+            "    if col in df.columns:",
+            "        print(f'\\nReview domain values in: {col}')",
+            "        print(df[col].describe())"
+        ] : []);
+
+        // Custom rules
+        addSection("CUSTOM RULES - REVIEW", customFindings.length ? [
+            ...customFindings.flatMap(finding => [
+                `# ${finding.rule_id}: ${finding.title || "Custom rule"}`,
+                `# Affected columns: ${(finding.affected_columns || []).join(", ")}`,
+                `# Recommendation: ${finding.recommendation || "Review affected records."}`,
+                ""
+            ])
+        ] : []);
+
+        // Final summary
+        code.push("");
+        code.push("# =====================================================");
+        code.push("# FINAL DATASET SUMMARY");
+        code.push("# =====================================================");
+        code.push("");
+        code.push('print("\\nOriginal rows:", original_rows)');
+        code.push('print("Final rows:", len(df))');
+        code.push('print("Original columns:", original_columns)');
+        code.push('print("Final columns:", len(df.columns))');
+        code.push('print("Remaining missing values:", int(df.isna().sum().sum()))');
+        code.push("");
+        code.push("# Save the cleaned dataset separately.");
+        code.push("df.to_csv(OUTPUT_FILE, index=False)");
+        code.push("");
+        code.push('print("\\nCleaned dataset saved successfully:", OUTPUT_FILE)');
+
+        const supportedRules = [
+            "DQ002", "DQ003", "DQ004", "DQ005",
+            "DQ006", "DQ007", "DQ008", "DQ009",
+            "DQ012", "DQ013", "DQ014", "DQ015"
+        ];
+
+        const supportedCount = supportedRules.filter(
+            ruleId => ruleMap[ruleId]
+        ).length;
+
+        return {
+            generatedCode: code.join("\n"),
+            supportedCount,
+            customCount: customFindings.length
+        };
+    }
+
+    async function loadCleaningCode() {
+        try {
+            const response = await fetch("/api/active-dataset");
+
+            if (!response.ok) {
+                throw new Error("Unable to load active dataset.");
+            }
+
+            const data = await response.json();
+
+            if (!data || !data.dataset || !data.report) {
+                showEmptyState();
+                return;
+            }
+
+            const report = data.report;
+            const findings = report.findings || [];
+
+            if (!Array.isArray(findings)) {
+                showEmptyState();
+                return;
+            }
+
+            const dataset = data.dataset;
+
+            const filename =
+                dataset.original_filename ||
+                dataset.filename ||
+                "your_dataset.csv";
+
+            document.getElementById("datasetName").textContent = filename;
+
+            document.getElementById("datasetDetails").textContent =
+                `${dataset.row_count ?? report.total_rows ?? 0} records · ` +
+                `${dataset.column_count ?? report.total_columns ?? 0} columns · ` +
+                `${findings.length} detected findings`;
+
+            const result = generateCleaningCode(findings, filename);
+
+            cleaningCode.textContent = result.generatedCode;
+
+            document.getElementById("cleaningCodeDescription").textContent =
+                `${result.supportedCount + result.customCount} detected rule groups considered`;
+
+            showCleaningContent();
+
+        } catch (error) {
+            console.error("Cleaning code loading error:", error);
+            showEmptyState();
+        }
+    }
+
+    async function copyGeneratedCode() {
+        const text = cleaningCode.textContent;
+
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(text);
+            } else {
+                const textarea = document.createElement("textarea");
+                textarea.value = text;
+                textarea.style.position = "fixed";
+                textarea.style.opacity = "0";
+
+                document.body.appendChild(textarea);
+                textarea.select();
+
+                const copied = document.execCommand("copy");
+                textarea.remove();
+
+                if (!copied) {
+                    throw new Error("Copy command failed.");
+                }
+            }
+
+            copyCodeBtn.textContent = "Copied!";
+
+            setTimeout(() => {
+                copyCodeBtn.textContent = "Copy Code";
+            }, 1800);
+
+        } catch (error) {
+            console.error("Copy failed:", error);
+            copyCodeBtn.textContent = "Copy failed";
+
+            setTimeout(() => {
+                copyCodeBtn.textContent = "Copy Code";
+            }, 1800);
+        }
+    }
+
+    copyCodeBtn.addEventListener("click", copyGeneratedCode);
+
+    loadCleaningCode();
+</script>
+{% endblock %}

@@ -1,0 +1,372 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}DataLens{% endblock %}</title>
+
+    <style>
+        :root {
+            --primary: #276749;
+            --primary-dark: #173D2C;
+            --primary-light: #E8F3EC;
+            --background: #F6F8F5;
+            --surface: #FFFFFF;
+            --text: #303A33;
+            --muted: #788078;
+            --border: #E3EAE4;
+            --sidebar: #173D2C;
+            --sidebar-text: #E7F0E9;
+            --sidebar-muted: #B8C9BD;
+            --danger: #C0392B;
+            --success: #287A4B;
+            --warning: #A66B16;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--background);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        button, input, select, textarea {
+            font: inherit;
+        }
+
+        .app-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+
+        .sidebar {
+            width: 250px;
+            min-width: 250px;
+            background: var(--sidebar);
+            color: var(--sidebar-text);
+            min-height: 100vh;
+            padding: 26px 16px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            padding: 0 12px 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.13);
+        }
+
+        .brand-name {
+            font-size: 25px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: #FFFFFF;
+        }
+
+        .brand-subtitle {
+            font-size: 11px;
+            color: var(--sidebar-muted);
+            margin-top: 7px;
+            line-height: 1.5;
+        }
+
+        .nav-section {
+            margin-top: 28px;
+        }
+
+        .nav-heading {
+            color: var(--sidebar-muted);
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            padding: 0 12px;
+            margin-bottom: 12px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            margin: 4px 0;
+            border-radius: 8px;
+            color: var(--sidebar-text);
+            font-size: 13px;
+            transition: background 0.2s ease;
+        }
+
+        .nav-link:hover {
+            background: rgba(255,255,255,0.09);
+        }
+
+        .nav-link.active {
+            background: #276749;
+            color: #FFFFFF;
+            font-weight: 600;
+        }
+
+        .nav-icon {
+            width: 20px;
+            text-align: center;
+            font-size: 15px;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 18px 12px 0;
+            border-top: 1px solid rgba(255,255,255,0.13);
+            color: var(--sidebar-muted);
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        /* Main content */
+
+        .main-area {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .content {
+            width: 100%;
+            max-width: 1500px;
+            margin: 0 auto;
+            padding: 32px 34px;
+            flex: 1;
+        }
+
+        h1, h2, h3, h4, p, label, td, th {
+            color: inherit;
+        }
+
+        h1, h2, h3, h4 {
+            color: var(--text);
+        }
+
+        /* Common components */
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 22px;
+        }
+
+        .btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 17px;
+            border: none;
+            border-radius: 7px;
+            background: var(--primary);
+            color: #FFFFFF;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: #FFFFFF;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary-light);
+            color: var(--text);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 11px 13px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            background: #FFFFFF;
+            color: var(--text);
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .status-success {
+            background: #E6F4EA;
+            color: #287A4B;
+        }
+
+        .status-warning {
+            background: #FFF3DC;
+            color: #94600F;
+        }
+
+        .status-danger {
+            background: #FCE9E7;
+            color: #B33A2D;
+        }
+
+        /* Mobile layout */
+
+        @media (max-width: 900px) {
+            .sidebar {
+                width: 210px;
+                min-width: 210px;
+            }
+
+            .content {
+                padding: 25px 20px;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .app-layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-width: 0;
+                min-height: auto;
+                padding: 17px 14px;
+            }
+
+            .brand {
+                padding: 0 8px 15px;
+            }
+
+            .brand-name {
+                font-size: 22px;
+            }
+
+            .nav-section {
+                margin-top: 16px;
+            }
+
+            .nav-heading {
+                margin-bottom: 7px;
+            }
+
+            .nav-link {
+                display: inline-flex;
+                padding: 9px 10px;
+                margin: 3px 2px;
+                font-size: 12px;
+            }
+
+            .sidebar-footer {
+                display: none;
+            }
+
+            .content {
+                padding: 22px 15px;
+            }
+        }
+    </style>
+
+    {% block head %}{% endblock %}
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-name">DataLens</div>
+            <div class="brand-subtitle">
+                Intelligent Data Quality<br>
+                & Analysis Platform
+            </div>
+        </div>
+
+        <nav class="nav-section">
+
+            <div class="nav-heading">Workspace</div>
+
+            <a href="/" class="nav-link {% if request.url.path == '/' %}active{% endif %}">
+                <span class="nav-icon">⌂</span>
+                Dashboard
+            </a>
+
+            <a href="/reports" class="nav-link {% if request.url.path == '/reports' or request.url.path.startswith('/reports/') %}active{% endif %}">
+                <span class="nav-icon">▤</span>
+                Analysis Reports
+            </a>
+
+            <a href="/cleaning-code" class="nav-link {% if request.url.path == '/cleaning-code' %}active{% endif %}">
+                <span class="nav-icon">⌘</span>
+                Data Cleaning Code
+            </a>
+
+        </nav>
+
+        <nav class="nav-section">
+
+            <div class="nav-heading">Preferences</div>
+
+            
+
+            <a href="/about" class="nav-link {% if request.url.path == '/about' %}active{% endif %}">
+                <span class="nav-icon">ⓘ</span>
+                About DataLens
+            </a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            DataLens v1.0.0<br>
+            Intelligent data analysis
+        </div>
+
+    </aside>
+
+    <div class="main-area">
+
+        <main class="content">
+            {% block content %}{% endblock %}
+        </main>
+
+    </div>
+
+</div>
+
+{% block scripts %}{% endblock %}
+
+</body>
+</html>

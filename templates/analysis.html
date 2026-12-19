@@ -1,0 +1,787 @@
+
+{% extends "base.html" %}
+
+{% block title %}Quality Analysis | DataLens{% endblock %}
+
+{% block head %}
+<style>
+    .analysis-page {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+    }
+
+    .analysis-header h1 {
+        margin: 0 0 7px;
+        color: var(--text);
+        font-size: 25px;
+        font-weight: 700;
+    }
+
+    .analysis-header p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+    }
+
+    .analysis-panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 22px;
+    }
+
+    .section-title {
+        margin: 0 0 6px;
+        font-size: 17px;
+        color: var(--text);
+        font-weight: 650;
+    }
+
+    .section-description {
+        margin: 0 0 18px;
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .dataset-info {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .dataset-name {
+        font-size: 17px;
+        font-weight: 650;
+        color: var(--text);
+        overflow-wrap: anywhere;
+    }
+
+    .dataset-meta {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-top: 12px;
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .dataset-meta strong {
+        color: var(--text);
+    }
+
+    .analysis-btn {
+        border: none;
+        border-radius: 8px;
+        padding: 11px 17px;
+        background: var(--primary);
+        color: white;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .analysis-btn:hover {
+        background: var(--primary-dark);
+    }
+
+    .analysis-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 15px;
+    }
+
+    .stat-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        padding: 19px;
+        min-width: 0;
+    }
+
+    .stat-label {
+        color: var(--muted);
+        font-size: 12px;
+        margin-bottom: 10px;
+    }
+
+    .stat-value {
+        color: var(--text);
+        font-size: 25px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    .stat-note {
+        color: var(--muted);
+        font-size: 11px;
+        margin-top: 5px;
+    }
+
+    .findings-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .finding-card {
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 17px;
+    }
+
+    .finding-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 9px;
+    }
+
+    .finding-title {
+        color: var(--text);
+        font-size: 14px;
+        font-weight: 650;
+        overflow-wrap: anywhere;
+    }
+
+    .severity {
+        display: inline-block;
+        padding: 4px 9px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 650;
+        white-space: nowrap;
+        background: var(--primary-light);
+        color: var(--primary-dark);
+    }
+
+    .severity.high,
+    .severity.critical {
+        background: #FCE8E6;
+        color: #B42318;
+    }
+
+    .severity.medium,
+    .severity.warning {
+        background: #FFF3DB;
+        color: #946200;
+    }
+
+    .severity.low,
+    .severity.info {
+        background: #E8F3EC;
+        color: #276749;
+    }
+
+    .finding-description {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.6;
+        margin: 0 0 12px;
+    }
+
+    .finding-details {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 18px;
+        font-size: 12px;
+        color: var(--muted);
+    }
+
+    .finding-details strong {
+        color: var(--text);
+    }
+
+    .example-table-wrap {
+        overflow-x: auto;
+        margin-top: 14px;
+    }
+
+    .example-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .example-table th,
+    .example-table td {
+        padding: 9px 11px;
+        border: 1px solid var(--border);
+        text-align: left;
+    }
+
+    .example-table th {
+        background: var(--background);
+        color: var(--text);
+    }
+
+    .example-table td {
+        color: var(--muted);
+    }
+
+    .recommendation {
+        border-left: 3px solid var(--primary);
+        padding: 12px 15px;
+        background: var(--background);
+        border-radius: 0 8px 8px 0;
+        margin-top: 12px;
+        color: var(--text);
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .recommendation strong {
+        display: block;
+        margin-bottom: 4px;
+    }
+
+    .export-row {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 18px;
+    }
+
+    .export-link {
+        display: inline-block;
+        padding: 10px 15px;
+        border: 1px solid var(--primary);
+        color: var(--primary);
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .export-link:hover {
+        background: var(--primary-light);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 42px 20px;
+        color: var(--muted);
+    }
+
+    .empty-state h3 {
+        color: var(--text);
+        font-size: 16px;
+        margin: 0 0 8px;
+    }
+
+    .empty-state p {
+        font-size: 13px;
+        margin: 0 0 18px;
+    }
+
+    .message {
+        display: none;
+        padding: 12px 15px;
+        border-radius: 8px;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .message.error,
+    .message.info,
+    .message.success {
+        display: block;
+    }
+
+    .message.error {
+        background: #FCE8E6;
+        color: #B42318;
+    }
+
+    .message.info {
+        background: var(--primary-light);
+        color: var(--primary-dark);
+    }
+
+    .message.success {
+        background: #E8F3EC;
+        color: #276749;
+    }
+
+    .hidden {
+        display: none !important;
+    }
+
+    @media (max-width: 900px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 560px) {
+        .stats-grid {
+            gap: 10px;
+        }
+
+        .stat-card {
+            padding: 14px;
+        }
+
+        .stat-value {
+            font-size: 21px;
+        }
+
+        .dataset-info {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="analysis-page">
+
+    <div class="analysis-header">
+        <h1>Quality Analysis</h1>
+        <p>Explore detailed data quality findings and recommendations for your uploaded dataset.</p>
+    </div>
+
+    <div id="pageMessage" class="message"></div>
+
+    <section id="datasetPanel" class="analysis-panel hidden">
+        <h2 class="section-title">Dataset Under Analysis</h2>
+        <p class="section-description">
+            Latest dataset uploaded through your Dashboard.
+        </p>
+
+        <div class="dataset-info">
+            <div class="dataset-name" id="datasetName">—</div>
+            <button
+                class="analysis-btn"
+                id="runAnalysisBtn"
+                type="button"
+            >
+                Run Analysis
+            </button>
+        </div>
+
+        <div id="datasetMeta" class="dataset-meta"></div>
+    </section>
+
+    <section id="noDatasets" class="analysis-panel hidden">
+        <div class="empty-state">
+            <h3>No Uploaded Dataset</h3>
+            <p>Upload a dataset from your Dashboard to begin quality analysis.</p>
+            <a href="/" class="analysis-btn" style="text-decoration:none;display:inline-block;">
+                Go to Dashboard
+            </a>
+        </div>
+    </section>
+
+    <div id="resultsSection" class="hidden">
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-label">Quality Score</div>
+                <div class="stat-value" id="qualityScore">—</div>
+                <div class="stat-note" id="qualityLabel">Quality assessment</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Total Findings</div>
+                <div class="stat-value" id="totalFindings">—</div>
+                <div class="stat-note">Detected quality issues</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Total Records</div>
+                <div class="stat-value" id="totalRows">—</div>
+                <div class="stat-note">Dataset rows analyzed</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Total Columns</div>
+                <div class="stat-value" id="totalColumns">—</div>
+                <div class="stat-note">Dataset attributes</div>
+            </div>
+
+        </div>
+
+        <section class="analysis-panel">
+            <h2 class="section-title">Detailed Findings</h2>
+            <p class="section-description">
+                Quality issues identified during the analysis of this dataset.
+            </p>
+
+            <div id="findingsList" class="findings-list"></div>
+        </section>
+
+        <section class="analysis-panel">
+            <h2 class="section-title">Export Dataset</h2>
+            <p class="section-description">
+                Download a marked version of your dataset with detected issues highlighted.
+            </p>
+
+            <div class="export-row">
+                <a id="exportLink" class="export-link" href="#">
+                    Export Marked Dataset
+                </a>
+            </div>
+        </section>
+
+    </div>
+</div>
+
+<script>
+const pageMessage = document.getElementById("pageMessage");
+const datasetPanel = document.getElementById("datasetPanel");
+const noDatasets = document.getElementById("noDatasets");
+const resultsSection = document.getElementById("resultsSection");
+const runAnalysisBtn = document.getElementById("runAnalysisBtn");
+const findingsList = document.getElementById("findingsList");
+
+let currentDatasetId = null;
+
+function showMessage(message, type = "info") {
+    pageMessage.textContent = message;
+    pageMessage.className = `message ${type}`;
+}
+
+function clearMessage() {
+    pageMessage.textContent = "";
+    pageMessage.className = "message";
+}
+
+function escapeHTML(value) {
+    return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
+
+function formatNumber(value) {
+    if (value === null || value === undefined || value === "") {
+        return "—";
+    }
+
+    const number = Number(value);
+
+    return Number.isFinite(number)
+        ? number.toLocaleString()
+        : escapeHTML(value);
+}
+
+function getQualityDetails(quality) {
+    if (quality && typeof quality === "object") {
+        return {
+            score: quality.score ?? quality.quality_score ?? "—",
+            label: quality.label ?? quality.grade ?? "Quality assessment"
+        };
+    }
+
+    return {
+        score: quality ?? "—",
+        label: "Quality assessment"
+    };
+}
+
+function getFindingTitle(finding) {
+    return (
+        finding.title ||
+        finding.issue ||
+        finding.issue_type ||
+        finding.type ||
+        finding.rule_name ||
+        "Quality Issue"
+    );
+}
+
+function getFindingDescription(finding) {
+    return (
+        finding.description ||
+        finding.message ||
+        finding.details ||
+        "A potential data quality issue was detected."
+    );
+}
+
+function renderExampleRows(rows) {
+    if (!Array.isArray(rows) || !rows.length) return "";
+
+    const firstRow = rows[0];
+
+    if (!firstRow || typeof firstRow !== "object") return "";
+
+    const columns = Object.keys(firstRow);
+
+    if (!columns.length) return "";
+
+    let html = `
+        <div class="example-table-wrap">
+            <table class="example-table">
+                <thead>
+                    <tr>
+                        ${columns.map(column =>
+                            `<th>${escapeHTML(column)}</th>`
+                        ).join("")}
+                    </tr>
+                </thead>
+                <tbody>
+    `;
+
+    rows.forEach(row => {
+        html += "<tr>";
+
+        columns.forEach(column => {
+            const value = row[column];
+
+            html += `<td>${escapeHTML(
+                value === null || value === undefined ? "NULL" : value
+            )}</td>`;
+        });
+
+        html += "</tr>";
+    });
+
+    html += "</tbody></table></div>";
+
+    return html;
+}
+
+function renderFinding(finding, index) {
+    const title = getFindingTitle(finding);
+    const description = getFindingDescription(finding);
+
+    const severity = String(
+        finding.severity || finding.level || "info"
+    ).toLowerCase();
+
+    const affectedColumns =
+        finding.affected_columns ||
+        finding.columns ||
+        (finding.column ? [finding.column] : []);
+
+    const affectedRows =
+        finding.affected_rows ??
+        finding.row_count ??
+        finding.count ??
+        finding.affected_records;
+
+    const recommendation =
+        finding.recommendation ||
+        finding.suggestion ||
+        "";
+
+    const columnText = Array.isArray(affectedColumns)
+        ? affectedColumns.join(", ")
+        : affectedColumns;
+
+    return `
+        <article class="finding-card">
+            <div class="finding-top">
+                <div class="finding-title">
+                    ${index + 1}. ${escapeHTML(title)}
+                </div>
+
+                <span class="severity ${escapeHTML(severity)}">
+                    ${escapeHTML(severity.toUpperCase())}
+                </span>
+            </div>
+
+            <p class="finding-description">
+                ${escapeHTML(description)}
+            </p>
+
+            <div class="finding-details">
+                ${columnText ? `
+                    <span>
+                        <strong>Affected Columns:</strong>
+                        ${escapeHTML(columnText)}
+                    </span>
+                ` : ""}
+
+                ${affectedRows !== undefined ? `
+                    <span>
+                        <strong>Affected Records:</strong>
+                        ${formatNumber(affectedRows)}
+                    </span>
+                ` : ""}
+            </div>
+
+            ${recommendation ? `
+                <div class="recommendation">
+                    <strong>Recommendation</strong>
+                    ${escapeHTML(recommendation)}
+                </div>
+            ` : ""}
+
+            ${renderExampleRows(finding.example_rows)}
+        </article>
+    `;
+}
+
+function renderReport(report) {
+    const quality = getQualityDetails(report.quality_score);
+
+    document.getElementById("qualityScore").textContent =
+        quality.score === "—"
+            ? "—"
+            : `${quality.score}${typeof quality.score === "number" ? "%" : ""}`;
+
+    document.getElementById("qualityLabel").textContent =
+        quality.label;
+
+    document.getElementById("totalFindings").textContent =
+        formatNumber(report.total_findings ?? report.findings?.length ?? 0);
+
+    document.getElementById("totalRows").textContent =
+        formatNumber(report.rows);
+
+    document.getElementById("totalColumns").textContent =
+        formatNumber(report.columns);
+
+    const findings = report.findings || [];
+
+    findingsList.innerHTML = findings.length
+        ? findings.map((finding, index) =>
+            renderFinding(finding, index)
+        ).join("")
+        : `
+            <div class="empty-state">
+                <h3>No Quality Issues Detected</h3>
+                <p>No findings were returned for this dataset.</p>
+            </div>
+        `;
+
+    document.getElementById("exportLink").href =
+        `/api/export/${encodeURIComponent(report.dataset_id)}`;
+
+    resultsSection.classList.remove("hidden");
+}
+
+function renderDataset(dataset) {
+    currentDatasetId = dataset.dataset_id;
+
+    document.getElementById("datasetName").textContent =
+        dataset.filename;
+
+    document.getElementById("datasetMeta").innerHTML = `
+        <span><strong>Status:</strong> ${escapeHTML(dataset.status)}</span>
+        <span><strong>Uploaded:</strong> ${
+            dataset.uploaded_at
+                ? escapeHTML(new Date(dataset.uploaded_at).toLocaleString())
+                : "—"
+        }</span>
+    `;
+
+    datasetPanel.classList.remove("hidden");
+}
+
+async function loadActiveDataset() {
+    clearMessage();
+
+    try {
+        const response = await fetch("/api/active-dataset");
+
+        if (!response.ok) {
+            throw new Error("Unable to check the active dataset.");
+        }
+
+        const data = await response.json();
+
+        if (!data.dataset) {
+            currentDatasetId = null;
+
+            datasetPanel.classList.add("hidden");
+            resultsSection.classList.add("hidden");
+            noDatasets.classList.remove("hidden");
+
+            return;
+        }
+
+        noDatasets.classList.add("hidden");
+
+        renderDataset(data.dataset);
+
+        if (data.report) {
+            renderReport(data.report);
+            runAnalysisBtn.textContent = "Run Analysis Again";
+            clearMessage();
+        } else {
+            resultsSection.classList.add("hidden");
+            runAnalysisBtn.textContent = "Run Analysis";
+
+            showMessage(
+                "Your dataset is uploaded and ready for quality analysis.",
+                "info"
+            );
+        }
+
+    } catch (error) {
+        showMessage(error.message, "error");
+    }
+}
+
+async function runAnalysis() {
+    if (!currentDatasetId) return;
+
+    clearMessage();
+
+    runAnalysisBtn.disabled = true;
+    runAnalysisBtn.textContent = "Analyzing...";
+    resultsSection.classList.add("hidden");
+
+    showMessage(
+        "Analyzing your uploaded dataset. Please wait...",
+        "info"
+    );
+
+    try {
+        const response = await fetch(
+            `/api/analyze/${encodeURIComponent(currentDatasetId)}`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify([])
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.detail || "Analysis failed.");
+        }
+
+        renderReport(result);
+
+        runAnalysisBtn.textContent = "Run Analysis Again";
+
+        showMessage(
+            "Quality analysis completed successfully.",
+            "success"
+        );
+
+    } catch (error) {
+        showMessage(error.message, "error");
+        runAnalysisBtn.textContent = "Retry Analysis";
+    }
+
+    runAnalysisBtn.disabled = false;
+}
+
+runAnalysisBtn.addEventListener("click", runAnalysis);
+
+loadActiveDataset();
+</script>
+
+{% endblock %}

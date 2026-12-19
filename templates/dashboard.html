@@ -1,0 +1,1419 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | DataLens{% endblock %}
+
+{% block head %}
+<style>
+    .dashboard-content {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    .welcome { margin-bottom: 0; }
+
+    .welcome h1 {
+        font-size: 27px;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+        margin-bottom: 7px;
+    }
+
+    .welcome p {
+        color: var(--muted);
+        font-size: 14px;
+    }
+
+    .section-title {
+        font-size: 17px;
+        font-weight: 700;
+        margin-bottom: 7px;
+    }
+
+    .section-description {
+        color: var(--muted);
+        font-size: 13px;
+        margin-bottom: 20px;
+    }
+
+    /* UPLOAD SECTION */
+
+    .upload-card {
+        padding: 25px;
+    }
+
+    .drop-zone {
+        border: 1.5px dashed #B8CCBD;
+        border-radius: 10px;
+        background: #FAFCFA;
+        padding: 38px 20px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .drop-zone:hover,
+    .drop-zone.dragover {
+        border-color: var(--primary);
+        background: var(--primary-light);
+    }
+
+    .upload-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: var(--primary-light);
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 25px;
+        margin: 0 auto 15px;
+    }
+
+    .drop-zone h3 {
+        font-size: 15px;
+        margin-bottom: 7px;
+    }
+
+    .drop-zone p {
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .browse-text {
+        color: var(--primary);
+        font-weight: 600;
+    }
+
+    .file-types {
+        margin-top: 13px;
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    .selected-file {
+        display: none;
+        margin-top: 15px;
+        padding: 13px 15px;
+        background: #F5F8F5;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .file-info {
+        min-width: 0;
+    }
+
+    .file-name {
+        font-size: 13px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .file-size {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 4px;
+    }
+
+    .remove-file {
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+        font-size: 18px;
+        padding: 4px 8px;
+    }
+
+    .upload-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        margin-top: 18px;
+        flex-wrap: wrap;
+    }
+
+    .upload-note {
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    /* MESSAGES */
+
+    .message {
+        display: none;
+        margin-top: 15px;
+        padding: 11px 13px;
+        border-radius: 7px;
+        font-size: 13px;
+    }
+
+    .message.error {
+        display: block;
+        background: #FCE9E7;
+        color: #B33A2D;
+    }
+
+    .message.success {
+        display: block;
+        background: #E6F4EA;
+        color: #287A4B;
+    }
+
+    /* DATASET PREVIEW */
+
+    .dataset-panel,
+    .results-panel {
+        display: none;
+    }
+
+    .dataset-panel {
+        padding: 25px;
+        overflow: hidden;
+    }
+
+    .dataset-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 20px;
+    }
+
+    .dataset-header .section-title {
+        font-size: 18px;
+        margin-bottom: 6px;
+        color: var(--text);
+    }
+
+    .dataset-name {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--muted);
+        overflow-wrap: anywhere;
+    }
+
+    #datasetStatus {
+        flex-shrink: 0;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .dataset-meta {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 25px;
+    }
+
+    .meta-item {
+        background: #F7F9F7;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 14px 16px;
+        font-size: 12px;
+        color: var(--muted);
+    }
+
+    .meta-item strong {
+        display: block;
+        font-size: 21px;
+        font-weight: 700;
+        color: var(--text);
+        margin-top: 7px;
+    }
+
+    .preview-heading {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 12px;
+    }
+
+    .table-wrapper {
+        width: 100%;
+        max-width: 100%;
+        max-height: 370px;
+        overflow: auto;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: #FFFFFF;
+        scrollbar-width: thin;
+        scrollbar-color: #B8CCBD #F2F6F2;
+    }
+
+    .table-wrapper::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    .table-wrapper::-webkit-scrollbar-thumb {
+        background: #B8CCBD;
+        border-radius: 10px;
+    }
+
+    .table-wrapper::-webkit-scrollbar-track {
+        background: #F2F6F2;
+    }
+
+    .preview-table {
+        border-collapse: separate;
+        border-spacing: 0;
+        width: max-content;
+        min-width: 100%;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .preview-table th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: #F2F6F2;
+        color: #4A584D;
+        font-weight: 700;
+        text-align: left;
+    }
+
+    .preview-table th,
+    .preview-table td {
+        padding: 12px 15px;
+        border-bottom: 1px solid var(--border);
+        border-right: 1px solid #EDF1ED;
+        min-width: 105px;
+        max-width: 250px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .preview-table th:first-child,
+    .preview-table td:first-child {
+        min-width: 55px;
+    }
+
+    .preview-table tbody tr:hover {
+        background: #F8FAF8;
+    }
+
+    .preview-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .preview-table th:last-child,
+    .preview-table td:last-child {
+        border-right: none;
+    }
+
+    .analysis-action {
+        margin-top: 18px;
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    /* ANALYSIS RESULTS */
+
+    .results-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+    }
+
+    .score-layout {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        margin-bottom: 22px;
+    }
+
+    .score-card {
+        background: #F7F9F7;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 16px;
+    }
+
+    .score-label {
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .score-value {
+        font-size: 23px;
+        font-weight: 700;
+        margin-top: 7px;
+        color: var(--text);
+    }
+
+    .findings-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .findings-actions {
+        display: flex;
+        justify-content: center;
+        margin-top: 16px;
+    }
+
+    .view-findings-btn {
+        padding: 9px 20px;
+        border: 1px solid var(--primary);
+        border-radius: 7px;
+        background: #FFFFFF;
+        color: var(--primary);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    .view-findings-btn:hover {
+        background: var(--primary-light);
+    }
+
+    .finding-item {
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 15px;
+    }
+
+    .finding-top {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .finding-title {
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .finding-meta {
+        color: var(--muted);
+        font-size: 11px;
+        margin-top: 5px;
+    }
+
+    .finding-description {
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 9px;
+        line-height: 1.5;
+    }
+
+    .severity {
+        font-size: 10px;
+        font-weight: 700;
+        padding: 5px 9px;
+        border-radius: 20px;
+        white-space: nowrap;
+        text-transform: capitalize;
+    }
+
+    .severity-high,
+    .severity-critical {
+        background: #FCE9E7;
+        color: #B33A2D;
+    }
+
+    .severity-medium {
+        background: #FFF3DC;
+        color: #94600F;
+    }
+
+    .severity-low,
+    .severity-info {
+        background: #E6F4EA;
+        color: #287A4B;
+    }
+
+    .empty-findings {
+        padding: 22px;
+        text-align: center;
+        background: #F7F9F7;
+        border-radius: 8px;
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    /* RECENT ACTIVITY */
+
+    .activity-card {
+        padding: 21px 22px;
+    }
+
+    .activity-empty {
+        color: var(--muted);
+        font-size: 13px;
+        padding: 10px 0 17px;
+    }
+
+    .activity-list {
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+    }
+
+    .activity-item {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        font-size: 12px;
+        color: var(--text);
+    }
+
+    .activity-dot {
+        width: 8px;
+        height: 8px;
+        background: var(--primary);
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+
+    /* DASHBOARD ORDER */
+
+    .dashboard-content.has-dataset .dataset-panel {
+        order: 1;
+    }
+
+    .dashboard-content.has-dataset .results-panel {
+        order: 2;
+    }
+
+    .dashboard-content.has-dataset .upload-card {
+        order: 3;
+    }
+
+    .dashboard-content.has-dataset .activity-card {
+        order: 4;
+    }
+
+    .dashboard-content:not(.has-dataset) .upload-card {
+        order: 1;
+    }
+
+    .dashboard-content:not(.has-dataset) .activity-card {
+        order: 2;
+    }
+
+    /* RESPONSIVE DESIGN */
+
+    @media (max-width: 700px) {
+        .welcome h1 {
+            font-size: 23px;
+        }
+
+        .upload-card,
+        .dataset-panel {
+            padding: 18px;
+        }
+
+        .drop-zone {
+            padding: 30px 15px;
+        }
+
+        .score-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .dataset-meta {
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .meta-item {
+            padding: 12px 14px;
+        }
+
+        .meta-item strong {
+            font-size: 19px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="dashboard-content" id="dashboardContent">
+
+    <div class="welcome">
+        <h1>Welcome to DataLens</h1>
+        <p>Upload your dataset to assess its quality and discover potential data issues.</p>
+    </div>
+
+    <!-- UPLOAD SECTION -->
+
+    <section class="card upload-card" id="uploadCard">
+
+        <h2 class="section-title" id="uploadHeading">Upload Dataset</h2>
+
+        <p class="section-description" id="uploadDescription">
+            Select a dataset to begin your data quality assessment.
+        </p>
+
+        <input
+            type="file"
+            id="datasetInput"
+            accept=".csv,.xlsx,.xls,.xlsm"
+            hidden
+        >
+
+        <div class="drop-zone" id="dropZone">
+            <div class="upload-icon">↑</div>
+            <h3>Drag and drop your dataset here</h3>
+            <p>
+                or <span class="browse-text">browse files</span>
+                from your device
+            </p>
+            <div class="file-types">
+                Supported formats: CSV, XLSX, XLS, XLSM · Maximum size: 50 MB
+            </div>
+        </div>
+
+        <div class="selected-file" id="selectedFile">
+            <div class="file-info">
+                <div class="file-name" id="fileName"></div>
+                <div class="file-size" id="fileSize"></div>
+            </div>
+
+            <button
+                type="button"
+                class="remove-file"
+                id="removeFile"
+                title="Remove file"
+            >×</button>
+        </div>
+
+        <div class="upload-actions">
+            <span class="upload-note">
+                Your dataset will be processed for quality assessment.
+            </span>
+
+            <button class="btn" id="uploadButton" disabled>
+                Upload Dataset
+            </button>
+        </div>
+
+        <div class="message" id="uploadMessage"></div>
+
+    </section>
+
+
+    <!-- DATASET PREVIEW SECTION -->
+
+    <section class="card dataset-panel" id="datasetPanel">
+
+        <div class="dataset-header">
+            <div>
+                <h2 class="section-title">Dataset Preview</h2>
+                <div class="dataset-name" id="datasetName"></div>
+            </div>
+
+            <span class="status status-success" id="datasetStatus">
+                Uploaded
+            </span>
+        </div>
+
+        <div class="dataset-meta">
+            <div class="meta-item">
+                Rows
+                <strong id="datasetRows">—</strong>
+            </div>
+
+            <div class="meta-item">
+                Columns
+                <strong id="datasetColumns">—</strong>
+            </div>
+
+            <div class="meta-item">
+                File Size
+                <strong id="datasetSize">—</strong>
+            </div>
+        </div>
+
+        <div class="preview-heading">First 10 Records</div>
+
+        <div class="table-wrapper">
+            <table class="preview-table">
+                <thead id="previewHead"></thead>
+                <tbody id="previewBody"></tbody>
+            </table>
+        </div>
+
+        <div class="analysis-action" id="analysisAction">
+            <button class="btn" id="analyzeButton">
+                Run Quality Analysis
+            </button>
+        </div>
+
+        <div class="message" id="analysisMessage"></div>
+
+    </section>
+
+
+    <!-- QUALITY RESULTS SECTION -->
+
+    <section class="card results-panel" id="resultsPanel">
+
+        <div class="results-header">
+            <div>
+                <h2 class="section-title">Quality Analysis Results</h2>
+                <p class="muted" style="font-size:12px;" id="resultFilename"></p>
+            </div>
+
+            <a
+                href="#"
+                class="btn btn-secondary"
+                id="exportButton"
+            >
+                Export Marked Dataset
+            </a>
+        </div>
+
+        <div class="score-layout">
+
+            <div class="score-card">
+                <div class="score-label">Quality Score</div>
+                <div class="score-value" id="qualityScore">—</div>
+            </div>
+
+            <div class="score-card">
+                <div class="score-label">Total Findings</div>
+                <div class="score-value" id="totalFindings">—</div>
+            </div>
+
+            <div class="score-card">
+                <div class="score-label">Records</div>
+                <div class="score-value" id="totalRecords">—</div>
+            </div>
+
+        </div>
+
+        <h3 class="section-title">Detected Findings</h3>
+
+        <p class="section-description">
+            Review the issues identified in your dataset.
+        </p>
+
+        <div class="findings-list" id="findingsList"></div>
+
+        <div class="findings-actions" id="findingsActions" style="display:none;">
+            <button
+                type="button"
+                class="view-findings-btn"
+                id="viewFindingsButton"
+            >
+                View All Findings
+            </button>
+        </div>
+
+    </section>
+
+
+    <!-- RECENT ACTIVITY SECTION -->
+
+    <section class="card activity-card">
+
+        <h2 class="section-title">Recent Activity</h2>
+
+        <div class="activity-empty" id="activityEmpty">
+            Your recent dataset activity will appear here.
+        </div>
+
+        <div class="activity-list" id="activityList"></div>
+
+    </section>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+
+    const datasetInput = document.getElementById("datasetInput");
+    const dropZone = document.getElementById("dropZone");
+    const selectedFile = document.getElementById("selectedFile");
+    const fileName = document.getElementById("fileName");
+    const fileSize = document.getElementById("fileSize");
+    const uploadButton = document.getElementById("uploadButton");
+    const uploadMessage = document.getElementById("uploadMessage");
+    const dashboardContent = document.getElementById("dashboardContent");
+
+    const MAX_FILE_SIZE = 50 * 1024 * 1024;
+
+    const allowedExtensions = [
+        ".csv",
+        ".xlsx",
+        ".xls",
+        ".xlsm"
+    ];
+
+    let selectedDatasetFile = null;
+    let currentDatasetId = null;
+
+    // FINDINGS STATE
+
+    let currentFindings = [];
+    let showAllFindings = false;
+
+
+    // MESSAGES
+
+    function showMessage(element, message, type) {
+        element.textContent = message;
+        element.className = "message " + type;
+    }
+
+    function clearMessage(element) {
+        element.textContent = "";
+        element.className = "message";
+    }
+
+
+    // FILE SIZE FORMAT
+
+    function formatBytes(bytes) {
+
+        if (!bytes) return "0 Bytes";
+
+        const units = ["Bytes", "KB", "MB", "GB"];
+
+        const index = Math.min(
+            Math.floor(Math.log(bytes) / Math.log(1024)),
+            units.length - 1
+        );
+
+        return (
+            bytes / Math.pow(1024, index)
+        ).toFixed(2) + " " + units[index];
+    }
+
+
+    // FILE SELECTION
+
+    function setSelectedFile(file) {
+
+        clearMessage(uploadMessage);
+
+        if (!file) return;
+
+        const extension = "." + file.name.split(".").pop().toLowerCase();
+
+        if (!allowedExtensions.includes(extension)) {
+            showMessage(
+                uploadMessage,
+                "Unsupported file format. Please select a CSV or Excel file.",
+                "error"
+            );
+            return;
+        }
+
+        if (file.size > MAX_FILE_SIZE) {
+            showMessage(
+                uploadMessage,
+                "File size exceeds the 50 MB upload limit.",
+                "error"
+            );
+            return;
+        }
+
+        selectedDatasetFile = file;
+        fileName.textContent = file.name;
+        fileSize.textContent = formatBytes(file.size);
+        selectedFile.style.display = "flex";
+        uploadButton.disabled = false;
+    }
+
+    dropZone.addEventListener("click", () => {
+        datasetInput.click();
+    });
+
+    datasetInput.addEventListener("change", event => {
+        setSelectedFile(event.target.files[0]);
+    });
+
+    ["dragenter", "dragover"].forEach(eventName => {
+
+        dropZone.addEventListener(eventName, event => {
+            event.preventDefault();
+            dropZone.classList.add("dragover");
+        });
+
+    });
+
+    ["dragleave", "drop"].forEach(eventName => {
+
+        dropZone.addEventListener(eventName, event => {
+            event.preventDefault();
+            dropZone.classList.remove("dragover");
+        });
+
+    });
+
+    dropZone.addEventListener("drop", event => {
+        setSelectedFile(event.dataTransfer.files[0]);
+    });
+
+
+    function resetSelectedFile() {
+
+        selectedDatasetFile = null;
+        datasetInput.value = "";
+        selectedFile.style.display = "none";
+        uploadButton.disabled = true;
+        uploadButton.textContent = "Upload Dataset";
+
+        clearMessage(uploadMessage);
+    }
+
+    document.getElementById("removeFile").addEventListener(
+        "click",
+        resetSelectedFile
+    );
+
+
+    // DISPLAY DATASET PREVIEW
+
+    function displayDataset(data) {
+
+        document.getElementById("datasetName").textContent =
+            data.filename || "Dataset";
+
+        document.getElementById("datasetRows").textContent =
+            Number(data.rows || 0).toLocaleString();
+
+        document.getElementById("datasetColumns").textContent =
+            Number(data.columns || 0).toLocaleString();
+
+        document.getElementById("datasetSize").textContent =
+            formatBytes(data.size_bytes ?? data.file_size ?? 0);
+
+        const columns = data.column_names || [];
+        const preview = data.preview || [];
+
+        const head = document.getElementById("previewHead");
+        const body = document.getElementById("previewBody");
+
+        head.innerHTML = "";
+        body.innerHTML = "";
+
+        const headerRow = document.createElement("tr");
+
+        columns.forEach(column => {
+
+            const th = document.createElement("th");
+            th.textContent = column;
+            headerRow.appendChild(th);
+
+        });
+
+        head.appendChild(headerRow);
+
+        preview.slice(0, 10).forEach(record => {
+
+            const row = document.createElement("tr");
+
+            columns.forEach(column => {
+
+                const td = document.createElement("td");
+                const value = record[column];
+
+                td.textContent =
+                    value === null ||
+                    value === undefined ||
+                    value === ""
+                        ? "—"
+                        : String(value);
+
+                row.appendChild(td);
+
+            });
+
+            body.appendChild(row);
+
+        });
+
+        document.getElementById("datasetStatus").textContent =
+            data.status === "Analyzed" ? "Analyzed" : "Uploaded";
+
+        document.getElementById("datasetPanel").style.display = "block";
+
+        dashboardContent.classList.add("has-dataset");
+
+        document.getElementById("uploadHeading").textContent =
+            "Upload Another Dataset";
+
+        document.getElementById("uploadDescription").textContent =
+            "You can upload another dataset whenever you're ready.";
+    }
+
+
+    // RENDER FINDINGS - FIRST 5 BY DEFAULT
+
+    function renderFindings() {
+
+        const findingsList = document.getElementById("findingsList");
+        const actions = document.getElementById("findingsActions");
+        const viewButton = document.getElementById("viewFindingsButton");
+
+        findingsList.innerHTML = "";
+
+        if (currentFindings.length === 0) {
+
+            const empty = document.createElement("div");
+            empty.className = "empty-findings";
+            empty.textContent = "No data quality findings were detected.";
+
+            findingsList.appendChild(empty);
+            actions.style.display = "none";
+
+            return;
+        }
+
+        const visibleFindings = showAllFindings
+            ? currentFindings
+            : currentFindings.slice(0, 5);
+
+        visibleFindings.forEach(finding => {
+
+            const severity = String(
+                finding.severity || "info"
+            ).toLowerCase();
+
+            const title =
+                finding.title ||
+                finding.rule_name ||
+                finding.rule_id ||
+                "Data quality finding";
+
+            const affected =
+                finding.affected_count ??
+                finding.affected_records ??
+                finding.record_count;
+
+            const item = document.createElement("div");
+            item.className = "finding-item";
+
+            const top = document.createElement("div");
+            top.className = "finding-top";
+
+            const details = document.createElement("div");
+
+            const heading = document.createElement("div");
+            heading.className = "finding-title";
+            heading.textContent = title;
+
+            const meta = document.createElement("div");
+            meta.className = "finding-meta";
+
+            const metaParts = [];
+
+            if (finding.rule_id) {
+                metaParts.push(finding.rule_id);
+            }
+
+            if (finding.classification) {
+                metaParts.push(finding.classification);
+            }
+
+            if (affected !== undefined && affected !== null) {
+                metaParts.push("Affected records: " + affected);
+            }
+
+            meta.textContent = metaParts.join(" · ");
+
+            details.appendChild(heading);
+            details.appendChild(meta);
+
+            const badge = document.createElement("span");
+            badge.className = "severity severity-" + severity;
+            badge.textContent = severity;
+
+            top.appendChild(details);
+            top.appendChild(badge);
+
+            item.appendChild(top);
+
+            if (finding.recommendation) {
+
+                const description = document.createElement("p");
+                description.className = "finding-description";
+                description.textContent = finding.recommendation;
+
+                item.appendChild(description);
+            }
+
+            findingsList.appendChild(item);
+
+        });
+
+        if (currentFindings.length > 5) {
+
+            actions.style.display = "flex";
+
+            viewButton.textContent = showAllFindings
+                ? "Show Less"
+                : `View All Findings (${currentFindings.length})`;
+
+        } else {
+
+            actions.style.display = "none";
+
+        }
+    }
+
+
+    // DISPLAY ANALYSIS RESULTS
+
+    function displayResults(data) {
+
+        const quality = data.quality_score;
+
+        const score =
+            typeof quality === "object" && quality !== null
+                ? quality.score
+                : quality;
+
+        document.getElementById("qualityScore").textContent =
+            score !== undefined && score !== null
+                ? Number(score).toFixed(1) + "%"
+                : "—";
+
+        document.getElementById("totalFindings").textContent =
+            Number(data.total_findings || 0).toLocaleString();
+
+        document.getElementById("totalRecords").textContent =
+            Number(data.rows || 0).toLocaleString();
+
+        document.getElementById("resultFilename").textContent =
+            data.filename || "";
+
+        document.getElementById("exportButton").href =
+            `/api/export/${data.dataset_id || currentDatasetId}`;
+
+        currentFindings = data.findings || [];
+        showAllFindings = false;
+
+        renderFindings();
+
+        document.getElementById("resultsPanel").style.display = "block";
+        document.getElementById("datasetStatus").textContent = "Analyzed";
+    }
+
+
+    // VIEW ALL / SHOW LESS BUTTON
+
+    document.getElementById("viewFindingsButton").addEventListener(
+        "click",
+        () => {
+
+            showAllFindings = !showAllFindings;
+            renderFindings();
+
+        }
+    );
+
+
+    // RESTORE ACTIVE DATASET
+
+    async function restoreActiveDataset() {
+
+        try {
+
+            const response = await fetch("/api/active-dataset", {
+                method: "GET",
+                cache: "no-store"
+            });
+
+            if (!response.ok) {
+                throw new Error("Unable to restore the active dataset.");
+            }
+
+            const data = await response.json();
+
+            if (!data.dataset) {
+                return;
+            }
+
+            const dataset = data.dataset;
+
+            currentDatasetId = dataset.dataset_id;
+
+            displayDataset(dataset);
+
+            if (data.report) {
+
+                displayResults(data.report);
+
+                document.getElementById("analysisAction").style.display =
+                    "none";
+
+            } else {
+
+                document.getElementById("resultsPanel").style.display =
+                    "none";
+
+                document.getElementById("analysisAction").style.display =
+                    "flex";
+
+                document.getElementById("analyzeButton").disabled = false;
+
+                document.getElementById("analyzeButton").textContent =
+                    "Run Quality Analysis";
+            }
+
+        } catch (error) {
+
+            console.error("Dataset restoration error:", error);
+
+        }
+    }
+
+
+    // UPLOAD DATASET
+
+    uploadButton.addEventListener("click", async () => {
+
+        if (!selectedDatasetFile) return;
+
+        const formData = new FormData();
+        formData.append("file", selectedDatasetFile);
+
+        uploadButton.disabled = true;
+        uploadButton.textContent = "Uploading...";
+
+        clearMessage(uploadMessage);
+
+        try {
+
+            const response = await fetch("/api/upload", {
+                method: "POST",
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.detail || "Dataset upload failed.");
+            }
+
+            currentDatasetId = data.dataset_id;
+
+            displayDataset(data);
+
+            document.getElementById("resultsPanel").style.display =
+                "none";
+
+            document.getElementById("analysisAction").style.display =
+                "flex";
+
+            document.getElementById("analyzeButton").disabled = false;
+
+            document.getElementById("analyzeButton").textContent =
+                "Run Quality Analysis";
+
+            resetSelectedFile();
+
+            showMessage(
+                uploadMessage,
+                "Dataset uploaded successfully. Review the preview and run quality analysis.",
+                "success"
+            );
+
+            addActivity("Uploaded " + data.filename);
+
+            document.getElementById("datasetPanel").scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+
+        } catch (error) {
+
+            showMessage(uploadMessage, error.message, "error");
+
+            uploadButton.disabled = false;
+            uploadButton.textContent = "Upload Dataset";
+
+        }
+    });
+
+
+    // RUN QUALITY ANALYSIS
+
+    document.getElementById("analyzeButton").addEventListener(
+        "click",
+        async () => {
+
+            if (!currentDatasetId) return;
+
+            const button = document.getElementById("analyzeButton");
+            const message = document.getElementById("analysisMessage");
+
+            button.disabled = true;
+            button.textContent = "Analyzing...";
+
+            clearMessage(message);
+
+            try {
+
+                const response = await fetch(
+                    `/api/analyze/${currentDatasetId}`,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify([])
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.detail || "Analysis failed.");
+                }
+
+                displayResults(data);
+
+                document.getElementById("analysisAction").style.display =
+                    "none";
+
+                addActivity("Completed analysis of " + data.filename);
+
+                document.getElementById("resultsPanel").scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+
+            } catch (error) {
+
+                showMessage(message, error.message, "error");
+
+                button.disabled = false;
+                button.textContent = "Run Quality Analysis";
+
+            }
+        }
+    );
+
+
+    // RECENT ACTIVITY
+
+    function addActivity(message) {
+
+        let activities = [];
+
+        try {
+
+            activities = JSON.parse(
+                sessionStorage.getItem("datalens_activity") || "[]"
+            );
+
+        } catch {
+
+            activities = [];
+
+        }
+
+        activities.unshift(message);
+        activities = activities.slice(0, 5);
+
+        sessionStorage.setItem(
+            "datalens_activity",
+            JSON.stringify(activities)
+        );
+
+        renderActivity(activities);
+    }
+
+
+    function renderActivity(activities) {
+
+        const list = document.getElementById("activityList");
+        const empty = document.getElementById("activityEmpty");
+
+        list.innerHTML = "";
+
+        if (!activities.length) {
+            empty.style.display = "block";
+            return;
+        }
+
+        empty.style.display = "none";
+
+        activities.forEach(activity => {
+
+            const item = document.createElement("div");
+            item.className = "activity-item";
+
+            const dot = document.createElement("span");
+            dot.className = "activity-dot";
+
+            const text = document.createElement("span");
+            text.textContent = activity;
+
+            item.appendChild(dot);
+            item.appendChild(text);
+
+            list.appendChild(item);
+
+        });
+    }
+
+
+    function loadActivity() {
+
+    try {
+
+        const activities = JSON.parse(
+            sessionStorage.getItem("datalens_activity") || "[]"
+        );
+
+        const latestActivities = activities.slice(0, 5);
+
+        renderActivity(latestActivities);
+
+    } catch {
+
+        renderActivity([]);
+
+    }
+}
+
+
+    // INITIALIZE DASHBOARD
+
+    async function initializeDashboard() {
+
+        loadActivity();
+
+        await restoreActiveDataset();
+
+    }
+
+    initializeDashboard();
+
+</script>
+
+{% endblock %}

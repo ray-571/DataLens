@@ -1,0 +1,315 @@
+
+{% extends "base.html" %}
+
+{% block title %}About DataLens{% endblock %}
+
+{% block head %}
+<style>
+    .about-page {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+    }
+
+    .page-header h1 {
+        font-size: 26px;
+        margin-bottom: 7px;
+    }
+
+    .page-header p {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .about-hero {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 13px;
+        padding: 32px;
+        display: flex;
+        align-items: center;
+        gap: 22px;
+    }
+
+    .brand-mark {
+        width: 76px;
+        height: 76px;
+        min-width: 76px;
+        background: var(--primary-light);
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .brand-mark svg {
+        width: 53px;
+        height: 53px;
+    }
+
+    .about-hero h2 {
+        font-size: 25px;
+        margin-bottom: 7px;
+        letter-spacing: -0.5px;
+    }
+
+    .about-hero p {
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.7;
+    }
+
+    .section-title {
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 14px;
+    }
+
+    .about-description {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        padding: 22px;
+    }
+
+    .about-description p {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.8;
+        margin-bottom: 12px;
+    }
+
+    .about-description p:last-child {
+        margin-bottom: 0;
+    }
+
+    .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .feature-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 19px;
+        transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .feature-card:hover {
+        border-color: var(--primary);
+        transform: translateY(-2px);
+    }
+
+    .feature-icon {
+        width: 38px;
+        height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--primary-light);
+        color: var(--primary);
+        border-radius: 9px;
+        font-size: 18px;
+        margin-bottom: 13px;
+    }
+
+    .feature-card h3 {
+        font-size: 14px;
+        margin-bottom: 7px;
+    }
+
+    .feature-card p {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    .version-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        padding: 20px 22px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .version-card h3 {
+        font-size: 14px;
+        margin-bottom: 5px;
+    }
+
+    .version-card p {
+        font-size: 12px;
+        color: var(--muted);
+    }
+
+    .version-badge {
+        background: var(--primary-light);
+        color: var(--primary);
+        font-size: 12px;
+        font-weight: 700;
+        padding: 7px 12px;
+        border-radius: 20px;
+        white-space: nowrap;
+    }
+
+    @media (max-width: 650px) {
+        .about-hero {
+            padding: 21px;
+            gap: 16px;
+        }
+
+        .brand-mark {
+            width: 62px;
+            height: 62px;
+            min-width: 62px;
+        }
+
+        .brand-mark svg {
+            width: 44px;
+            height: 44px;
+        }
+
+        .about-hero h2 {
+            font-size: 21px;
+        }
+
+        .feature-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="about-page">
+
+    <div class="page-header">
+        <h1>About DataLens</h1>
+        <p>Discover what DataLens can do with your data.</p>
+    </div>
+
+    <section class="about-hero">
+
+        <div class="brand-mark">
+            <svg viewBox="0 0 64 64" fill="none"
+                 xmlns="http://www.w3.org/2000/svg">
+
+                <circle cx="27" cy="27" r="18"
+                        stroke="#276749" stroke-width="5"/>
+
+                <path d="M40 40L54 54"
+                      stroke="#276749" stroke-width="6"
+                      stroke-linecap="round"/>
+
+                <rect x="17" y="29" width="5" height="9"
+                      rx="1.5" fill="#276749"/>
+
+                <rect x="25" y="23" width="5" height="15"
+                      rx="1.5" fill="#276749"/>
+
+                <rect x="33" y="17" width="5" height="21"
+                      rx="1.5" fill="#276749"/>
+
+            </svg>
+        </div>
+
+        <div>
+            <h2>DataLens</h2>
+            <p>Intelligent Data Quality & Analysis Platform</p>
+        </div>
+
+    </section>
+
+    <section class="about-description">
+        <h2 class="section-title">What is DataLens?</h2>
+
+        <p>
+            DataLens is a data quality and analysis platform designed
+            to help users understand, evaluate and improve their datasets.
+        </p>
+
+        <p>
+            It examines uploaded data to identify quality issues such as
+            missing values, duplicate records, inconsistent formatting,
+            unusual values and other potential data problems.
+        </p>
+
+        <p>
+            With detailed reports, actionable recommendations and
+            automatically generated Pandas cleaning code, DataLens
+            makes the data preparation process easier and more structured.
+        </p>
+    </section>
+
+    <section>
+        <h2 class="section-title">What You Can Do with DataLens?</h2>
+
+        <div class="feature-grid">
+
+            <div class="feature-card">
+                <div class="feature-icon">◈</div>
+                <h3>Dataset Upload & Preview</h3>
+                <p>
+                    Upload datasets and explore their structure,
+                    columns, records and sample values.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">✓</div>
+                <h3>Data Quality Analysis</h3>
+                <p>
+                    Identify missing values, duplicates,
+                    inconsistencies, outliers and other data issues.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">▤</div>
+                <h3>Detailed Analysis Reports</h3>
+                <p>
+                    Understand dataset quality through quality scores,
+                    issue breakdowns, findings and recommendations.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">⌘</div>
+                <h3>Data Cleaning Code</h3>
+                <p>
+                    Generate Pandas-based cleaning code based
+                    on the issues detected in your dataset.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">⇩</div>
+                <h3>Dataset Export</h3>
+                <p>
+                    Export marked datasets for further inspection
+                    and data preparation.
+                </p>
+            </div>
+
+           
+
+        </div>
+    </section>
+
+    <section class="version-card">
+        <div>
+            <h3>DataLens</h3>
+            <p>Intelligent Data Quality & Analysis Platform</p>
+        </div>
+
+        <span class="version-badge">Version 1.0.0</span>
+    </section>
+
+</div>
+{% endblock %}

@@ -1,0 +1,246 @@
+
+{% extends "base.html" %}
+
+{% block title %}Settings | DataLens{% endblock %}
+
+{% block head %}
+<style>
+    .settings-page {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+    }
+
+    .page-header h1 {
+        font-size: 25px;
+        margin-bottom: 7px;
+    }
+
+    .page-header p {
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .settings-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        padding: 21px 23px;
+    }
+
+    .settings-section-title {
+        font-size: 15px;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .settings-section-description {
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 20px;
+        line-height: 1.5;
+    }
+
+    .appearance-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        flex-wrap: wrap;
+    }
+
+    .appearance-info h3 {
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .appearance-info p {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .theme-options {
+        display: flex;
+        gap: 9px;
+        flex-wrap: wrap;
+    }
+
+    .theme-option {
+        min-width: 105px;
+        padding: 10px 15px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface);
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    .theme-option:hover {
+        border-color: var(--primary);
+        background: var(--primary-light);
+    }
+
+    .theme-option.active {
+        border-color: var(--primary);
+        background: var(--primary-light);
+        color: var(--primary-dark);
+    }
+
+    .theme-option:focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 3px;
+    }
+
+    .settings-note {
+        margin-top: 17px;
+        padding: 12px 14px;
+        background: #F5F8F5;
+        border: 1px solid #E7EEE8;
+        border-radius: 8px;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.6;
+    }
+
+    @media (max-width: 600px) {
+        .settings-card {
+            padding: 18px;
+        }
+
+        .appearance-row {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .theme-options {
+            width: 100%;
+        }
+
+        .theme-option {
+            flex: 1;
+            min-width: 0;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="settings-page">
+
+    <div class="page-header">
+        <h1>Settings</h1>
+        <p>Manage your DataLens appearance preferences.</p>
+    </div>
+
+    <section class="settings-card">
+
+        <h2 class="settings-section-title">Appearance</h2>
+
+        <p class="settings-section-description">
+            Customize how DataLens looks on your device.
+        </p>
+
+        <div class="appearance-row">
+
+            <div class="appearance-info">
+                <h3>Display Theme</h3>
+                <p>Choose the appearance you prefer.</p>
+            </div>
+
+            <div class="theme-options" role="group" aria-label="Display theme">
+
+                <button
+                    type="button"
+                    class="theme-option"
+                    data-theme="light"
+                    aria-pressed="false"
+                >
+                    ☀ Light
+                </button>
+
+                <button
+                    type="button"
+                    class="theme-option"
+                    data-theme="dark"
+                    aria-pressed="false"
+                >
+                    ☾ Dark
+                </button>
+
+                <button
+                    type="button"
+                    class="theme-option"
+                    data-theme="system"
+                    aria-pressed="false"
+                >
+                    ◐ Device
+                </button>
+
+            </div>
+
+        </div>
+
+        <div class="settings-note">
+            Your appearance preference is saved in this browser and will be
+            remembered when you return to DataLens.
+        </div>
+
+    </section>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const themeButtons = document.querySelectorAll(".theme-option");
+    const THEME_KEY = "datalens-theme";
+
+    function applyThemePreference(theme) {
+
+        const selectedTheme = ["light", "dark", "system"].includes(theme)
+            ? theme
+            : "system";
+
+        localStorage.setItem(THEME_KEY, selectedTheme);
+
+        const resolvedTheme = selectedTheme === "system"
+            ? (
+                window.matchMedia("(prefers-color-scheme: dark)").matches
+                    ? "dark"
+                    : "light"
+            )
+            : selectedTheme;
+
+        document.documentElement.setAttribute("data-theme", resolvedTheme);
+
+        themeButtons.forEach(button => {
+            const isActive = button.dataset.theme === selectedTheme;
+
+            button.classList.toggle("active", isActive);
+            button.setAttribute("aria-pressed", String(isActive));
+        });
+    }
+
+    themeButtons.forEach(button => {
+        button.addEventListener("click", () => {
+            applyThemePreference(button.dataset.theme);
+        });
+    });
+
+    const savedTheme = localStorage.getItem(THEME_KEY) || "system";
+
+    applyThemePreference(savedTheme);
+
+    window.matchMedia("(prefers-color-scheme: dark)")
+        .addEventListener("change", () => {
+            if (localStorage.getItem(THEME_KEY) === "system") {
+                applyThemePreference("system");
+            }
+        });
+</script>
+{% endblock %}

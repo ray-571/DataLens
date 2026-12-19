@@ -1,0 +1,1030 @@
+
+{% extends "base.html" %}
+
+{% block title %}Analysis Reports | DataLens{% endblock %}
+
+{% block head %}
+<style>
+    .reports-page {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .page-header h1 {
+        font-size: 25px;
+        margin-bottom: 7px;
+    }
+
+    .page-header p {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .section-title {
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 6px;
+    }
+
+    .section-description {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.5;
+        margin-bottom: 13px;
+    }
+
+    .report-list {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+    }
+
+    .report-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 13px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        cursor: pointer;
+        transition: 0.2s ease;
+        background: #FFFFFF;
+    }
+
+    .report-item:hover {
+        border-color: var(--primary);
+        background: #F8FBF8;
+    }
+
+    .report-item.active {
+        border-color: var(--primary);
+        background: var(--primary-light);
+    }
+
+    .report-name {
+        font-size: 13px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    .report-meta {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 5px;
+    }
+
+    .report-score {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--primary);
+        white-space: nowrap;
+    }
+
+    .empty-state {
+        padding: 30px 18px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .report-details {
+        display: none;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .report-details.visible {
+        display: flex;
+    }
+
+    .report-heading {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .report-heading h2 {
+        font-size: 18px;
+        overflow-wrap: anywhere;
+    }
+
+    .report-heading p {
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 6px;
+    }
+
+    /* SUMMARY */
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .summary-card {
+        background: #FFFFFF;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 13px;
+    }
+
+    .summary-label {
+        font-size: 11px;
+        color: var(--muted);
+        margin-bottom: 7px;
+    }
+
+    .summary-value {
+        font-size: 21px;
+        font-weight: 700;
+        color: var(--text);
+        overflow-wrap: anywhere;
+    }
+
+    .summary-subtitle {
+        font-size: 10px;
+        color: var(--muted);
+        margin-top: 4px;
+    }
+
+    /* ISSUE BREAKDOWN */
+
+    .breakdown-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .breakdown-card {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 11px 12px;
+        background: #FAFCFA;
+    }
+
+    .breakdown-category {
+        font-size: 11px;
+        color: var(--muted);
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .breakdown-count {
+        font-size: 19px;
+        font-weight: 700;
+        color: var(--text);
+    }
+
+    .breakdown-caption {
+        font-size: 10px;
+        color: var(--muted);
+        margin-top: 2px;
+    }
+
+    /* FINDINGS */
+
+    .findings-list {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+    }
+
+    .finding-card {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 13px;
+        background: #FFFFFF;
+    }
+
+    .finding-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 8px;
+    }
+
+    .finding-title {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--text);
+        line-height: 1.5;
+    }
+
+    .finding-rule {
+        color: var(--muted);
+        font-size: 10px;
+        margin-top: 4px;
+    }
+
+    .finding-description {
+        color: #56635A;
+        font-size: 11px;
+        line-height: 1.6;
+        margin-bottom: 9px;
+    }
+
+    .finding-info-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 7px;
+        margin-bottom: 9px;
+    }
+
+    .finding-info {
+        padding: 8px 9px;
+        background: #F7F9F7;
+        border-radius: 6px;
+        font-size: 10px;
+        line-height: 1.5;
+        color: var(--text);
+        overflow-wrap: anywhere;
+    }
+
+    .finding-info strong {
+        display: block;
+        color: var(--muted);
+        font-size: 9px;
+        margin-bottom: 2px;
+    }
+
+    .finding-recommendation {
+        background: var(--primary-light);
+        border-radius: 6px;
+        padding: 9px 10px;
+        font-size: 11px;
+        line-height: 1.6;
+        color: var(--text);
+    }
+
+    .finding-recommendation strong {
+        display: block;
+        margin-bottom: 3px;
+        color: var(--primary-dark);
+    }
+
+    .severity {
+        padding: 4px 8px;
+        border-radius: 20px;
+        font-size: 9px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .severity-critical,
+    .severity-high {
+        background: #FCE9E7;
+        color: #B33A2D;
+    }
+
+    .severity-medium {
+        background: #FFF3DC;
+        color: #94600F;
+    }
+
+    .severity-low {
+        background: #E6F4EA;
+        color: #287A4B;
+    }
+
+    .severity-info {
+        background: #EEF1EE;
+        color: #59645B;
+    }
+
+    .findings-actions {
+        display: flex;
+        justify-content: center;
+        margin-top: 11px;
+    }
+
+    .view-findings-btn {
+        padding: 8px 17px;
+        border: 1px solid var(--primary);
+        border-radius: 7px;
+        background: #FFFFFF;
+        color: var(--primary);
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    .view-findings-btn:hover {
+        background: var(--primary-light);
+    }
+
+    /* RECOMMENDATIONS */
+
+    .recommendation-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .recommendation-item {
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        font-size: 11px;
+        line-height: 1.6;
+        color: #56635A;
+    }
+
+    .recommendation-item strong {
+        display: block;
+        color: var(--text);
+        margin-bottom: 3px;
+        font-size: 12px;
+    }
+
+    /* ACTIONS AND MESSAGES */
+
+    .report-actions {
+        display: flex;
+        gap: 9px;
+        flex-wrap: wrap;
+    }
+
+    .secondary-action {
+        padding: 8px 12px;
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        background: #FFFFFF;
+        color: var(--text);
+        font-size: 10px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .secondary-action:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+    }
+
+    .loading-message,
+    .error-message {
+        display: none;
+        font-size: 12px;
+        padding: 11px;
+        border-radius: 7px;
+    }
+
+    .loading-message {
+        background: var(--primary-light);
+        color: var(--primary-dark);
+    }
+
+    .error-message {
+        background: #FCE9E7;
+        color: #B33A2D;
+    }
+
+    .no-findings {
+        color: var(--muted);
+        font-size: 11px;
+        padding: 10px 0;
+    }
+
+    @media (max-width: 850px) {
+        .summary-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .breakdown-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 500px) {
+        .summary-grid,
+        .breakdown-grid {
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .summary-card,
+        .breakdown-card {
+            padding: 11px;
+        }
+
+        .summary-value {
+            font-size: 18px;
+        }
+
+        .report-item {
+            align-items: flex-start;
+        }
+
+        .finding-info-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="reports-page">
+
+    <div class="page-header">
+        <h1>Analysis Reports</h1>
+        <p>
+            Explore dataset quality, understand detected issues and review
+            recommendations from your analysis.
+        </p>
+    </div>
+
+    <section class="card">
+        <h3 class="section-title">Generated Reports</h3>
+
+        <p class="section-description">
+            Select an analyzed dataset to view its detailed report.
+        </p>
+
+        <div id="reportList" class="report-list">
+
+            {% if reports %}
+                {% for report in reports %}
+                <div
+                    class="report-item"
+                    data-id="{{ report.dataset_id }}"
+                    onclick="loadReport('{{ report.dataset_id }}', this)"
+                >
+                    <div>
+                        <div class="report-name">
+                            {{ report.filename }}
+                        </div>
+
+                        <div class="report-meta">
+                            {{ report.rows if report.rows is not none else '—' }} records
+                            ·
+                            {{ report.columns if report.columns is not none else '—' }} columns
+                            ·
+                            {{ report.uploaded_at[:10] if report.uploaded_at else 'Date unavailable' }}
+                        </div>
+                    </div>
+
+                    <div class="report-score">
+                        {% if report.quality_score is not none %}
+                            {% if report.quality_score is mapping %}
+                                {{ report.quality_score.get('score', '—') }}%
+                            {% else %}
+                                {{ report.quality_score }}%
+                            {% endif %}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <p><strong>No analysis reports yet.</strong></p>
+                    <p>Upload a dataset and run Quality Analysis from the Dashboard to generate your first report.</p>
+                </div>
+            {% endif %}
+
+        </div>
+    </section>
+
+    <div id="loadingMessage" class="loading-message">
+        Loading report...
+    </div>
+
+    <div id="errorMessage" class="error-message"></div>
+
+    <section id="reportDetails" class="report-details">
+
+        <!-- REPORT HEADER -->
+
+        <div class="card">
+            <div class="report-heading">
+                <div>
+                    <h2 id="reportFilename">Dataset Report</h2>
+                    <p id="reportDate">Analysis details</p>
+                </div>
+
+                <div class="report-actions">
+                    <button class="btn" id="exportButton" onclick="exportReport()">
+                        Export Marked Dataset
+                    </button>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- QUALITY SUMMARY -->
+
+        <div class="summary-grid">
+
+            <div class="summary-card">
+                <div class="summary-label">Quality Score</div>
+                <div class="summary-value" id="qualityScore">—</div>
+                <div class="summary-subtitle" id="qualityLabel">Quality rating</div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-label">Total Findings</div>
+                <div class="summary-value" id="totalFindings">—</div>
+                <div class="summary-subtitle">Detected quality findings</div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-label">Records</div>
+                <div class="summary-value" id="totalRows">—</div>
+                <div class="summary-subtitle">Dataset rows</div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-label">Columns</div>
+                <div class="summary-value" id="totalColumns">—</div>
+                <div class="summary-subtitle">Dataset fields</div>
+            </div>
+
+        </div>
+
+
+        <!-- ISSUE BREAKDOWN -->
+
+        <section class="card">
+            <h3 class="section-title">Issue Breakdown</h3>
+
+            <p class="section-description">
+                Number of findings detected in each data quality category.
+            </p>
+
+            <div id="issueBreakdown" class="breakdown-grid"></div>
+        </section>
+
+
+        <!-- DETAILED FINDINGS -->
+
+        <section class="card">
+            <h3 class="section-title">Detailed Findings</h3>
+
+            <p class="section-description">
+                Understand what was detected, where it occurred and how to address it.
+            </p>
+
+            <div id="findingsList" class="findings-list"></div>
+
+            <div class="findings-actions" id="findingsActions" style="display:none;">
+                <button
+                    type="button"
+                    class="view-findings-btn"
+                    id="viewFindingsButton"
+                >
+                    View All Findings
+                </button>
+            </div>
+        </section>
+
+
+        <!-- RECOMMENDATIONS -->
+
+        <section class="card">
+            <h3 class="section-title">Recommendations</h3>
+
+            <p class="section-description">
+                Suggested actions based on the detected quality issues.
+            </p>
+
+            <div id="recommendationsList" class="recommendation-list"></div>
+
+            <div class="findings-actions" id="recommendationsActions" style="display:none;">
+                <button
+                    type="button"
+                    class="view-findings-btn"
+                    id="viewRecommendationsButton"
+                >
+                    View All Recommendations
+                </button>
+            </div>
+        </section>
+
+    </section>
+
+</div>
+{% endblock %}
+
+
+{% block scripts %}
+<script>
+    let selectedDatasetId = null;
+
+    let currentFindings = [];
+    let showAllFindings = false;
+
+    let currentRecommendations = [];
+    let showAllRecommendations = false;
+
+    const reportDetails = document.getElementById("reportDetails");
+    const loadingMessage = document.getElementById("loadingMessage");
+    const errorMessage = document.getElementById("errorMessage");
+
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[character]);
+    }
+
+
+    function getScoreValue(score) {
+        if (typeof score === "object" && score !== null) {
+            return score.score ?? score.value ?? "—";
+        }
+
+        return score ?? "—";
+    }
+
+
+    function getScoreLabel(score) {
+        if (typeof score === "object" && score !== null) {
+            return score.label ?? score.rating ?? "Quality rating";
+        }
+
+        const value = Number(score);
+
+        if (Number.isNaN(value)) return "Quality rating";
+        if (value >= 90) return "Excellent";
+        if (value >= 75) return "Good";
+        if (value >= 50) return "Needs Attention";
+
+        return "Poor";
+    }
+
+
+    function showError(message) {
+        errorMessage.textContent = message;
+        errorMessage.style.display = "block";
+    }
+
+
+    // LOAD REPORT
+
+    async function loadReport(datasetId, element) {
+
+        selectedDatasetId = datasetId;
+
+        document.querySelectorAll(".report-item").forEach(item => {
+            item.classList.remove("active");
+        });
+
+        if (element) {
+            element.classList.add("active");
+        }
+
+        reportDetails.classList.remove("visible");
+        errorMessage.style.display = "none";
+        loadingMessage.style.display = "block";
+
+        try {
+
+            const response = await fetch(`/api/report/${datasetId}`);
+
+            if (!response.ok) {
+                throw new Error("Unable to load this analysis report.");
+            }
+
+            const report = await response.json();
+
+            displayReport(report);
+
+            reportDetails.classList.add("visible");
+
+        } catch (error) {
+
+            showError(error.message);
+
+        } finally {
+
+            loadingMessage.style.display = "none";
+
+        }
+    }
+
+
+    // DISPLAY REPORT
+
+    function displayReport(report) {
+
+        const findings = report.findings || [];
+        const score = getScoreValue(report.quality_score);
+
+        currentFindings = findings;
+        showAllFindings = false;
+
+        currentRecommendations = findings.filter(
+            finding => finding.recommendation
+        );
+
+        showAllRecommendations = false;
+
+        document.getElementById("reportFilename").textContent =
+            report.filename || "Dataset Report";
+
+        document.getElementById("reportDate").textContent =
+            `Dataset ID: ${report.dataset_id}`;
+
+        document.getElementById("qualityScore").textContent =
+            score === "—" ? "—" : `${score}%`;
+
+        document.getElementById("qualityLabel").textContent =
+            getScoreLabel(report.quality_score);
+
+        document.getElementById("totalFindings").textContent =
+            report.total_findings ?? findings.length;
+
+        document.getElementById("totalRows").textContent =
+            report.rows ?? "—";
+
+        document.getElementById("totalColumns").textContent =
+            report.columns ?? "—";
+
+        renderBreakdown(findings);
+        renderFindings();
+        renderRecommendations();
+    }
+
+
+    // ISSUE BREAKDOWN
+
+    function renderBreakdown(findings) {
+
+        const container = document.getElementById("issueBreakdown");
+        container.innerHTML = "";
+
+        if (!findings.length) {
+
+            container.innerHTML =
+                '<p class="no-findings">No quality issues were detected.</p>';
+
+            return;
+        }
+
+        const categories = {};
+
+        findings.forEach(finding => {
+
+            const category = finding.category || "Other";
+
+            categories[category] = (categories[category] || 0) + 1;
+
+        });
+
+        Object.entries(categories)
+            .sort((a, b) => b[1] - a[1])
+            .forEach(([category, count]) => {
+
+                container.innerHTML += `
+                    <div class="breakdown-card">
+                        <div class="breakdown-category">
+                            ${escapeHTML(category)}
+                        </div>
+
+                        <div class="breakdown-count">${count}</div>
+
+                        <div class="breakdown-caption">
+                            ${count === 1 ? "Finding" : "Findings"}
+                        </div>
+                    </div>
+                `;
+
+            });
+    }
+
+
+    // DETAILED FINDINGS - FIRST 5 / VIEW ALL
+
+    function renderFindings() {
+
+        const container = document.getElementById("findingsList");
+        const actions = document.getElementById("findingsActions");
+        const button = document.getElementById("viewFindingsButton");
+
+        container.innerHTML = "";
+
+        if (!currentFindings.length) {
+
+            container.innerHTML =
+                '<p class="no-findings">No detailed findings available.</p>';
+
+            actions.style.display = "none";
+
+            return;
+        }
+
+        const visibleFindings = showAllFindings
+            ? currentFindings
+            : currentFindings.slice(0, 5);
+
+        visibleFindings.forEach(finding => {
+
+            const severity = String(
+                finding.severity || "low"
+            ).toLowerCase();
+
+            const allowedSeverities = [
+                "critical", "high", "medium", "low"
+            ];
+
+            const severityClass = allowedSeverities.includes(severity)
+                ? `severity-${severity}`
+                : "severity-info";
+
+            const columns = Array.isArray(finding.affected_columns)
+                ? finding.affected_columns.join(", ")
+                : "Not specified";
+
+            const title =
+                finding.title || "Quality finding";
+
+            const description =
+                finding.description || "No description available.";
+
+            const affected =
+                finding.affected_count ?? 0;
+
+            const classification =
+                finding.classification || "Review";
+
+            const card = document.createElement("div");
+            card.className = "finding-card";
+
+            card.innerHTML = `
+                <div class="finding-top">
+
+                    <div>
+                        <div class="finding-title">
+                            ${escapeHTML(title)}
+                        </div>
+
+                        <div class="finding-rule">
+                            ${escapeHTML(finding.rule_id || "Rule unavailable")}
+                            ·
+                            ${escapeHTML(finding.category || "Other")}
+                        </div>
+                    </div>
+
+                    <span class="severity ${severityClass}">
+                        ${escapeHTML(severity.toUpperCase())}
+                    </span>
+
+                </div>
+
+                <div class="finding-description">
+                    ${escapeHTML(description)}
+                </div>
+
+                <div class="finding-info-grid">
+
+                    <div class="finding-info">
+                        <strong>Affected Records</strong>
+                        ${escapeHTML(affected)}
+                    </div>
+
+                    <div class="finding-info">
+                        <strong>Classification</strong>
+                        ${escapeHTML(classification)}
+                    </div>
+
+                    <div class="finding-info">
+                        <strong>Affected Columns</strong>
+                        ${escapeHTML(columns)}
+                    </div>
+
+                </div>
+
+                ${
+                    finding.recommendation
+                    ? `<div class="finding-recommendation">
+                        <strong>Recommended Action</strong>
+                        ${escapeHTML(finding.recommendation)}
+                    </div>`
+                    : ""
+                }
+            `;
+
+            container.appendChild(card);
+
+        });
+
+        if (currentFindings.length > 5) {
+
+            actions.style.display = "flex";
+
+            button.textContent = showAllFindings
+                ? "Show Less"
+                : `View All Findings (${currentFindings.length})`;
+
+        } else {
+
+            actions.style.display = "none";
+
+        }
+    }
+
+
+    document.getElementById("viewFindingsButton").addEventListener(
+        "click",
+        () => {
+
+            showAllFindings = !showAllFindings;
+
+            renderFindings();
+
+        }
+    );
+
+
+    // RECOMMENDATIONS - FIRST 5 / VIEW ALL
+
+    function renderRecommendations() {
+
+        const container = document.getElementById("recommendationsList");
+        const actions = document.getElementById("recommendationsActions");
+        const button = document.getElementById("viewRecommendationsButton");
+
+        container.innerHTML = "";
+
+        if (!currentRecommendations.length) {
+
+            container.innerHTML =
+                '<p class="no-findings">No additional recommendations available.</p>';
+
+            actions.style.display = "none";
+
+            return;
+        }
+
+        const visibleRecommendations = showAllRecommendations
+            ? currentRecommendations
+            : currentRecommendations.slice(0, 5);
+
+        visibleRecommendations.forEach(finding => {
+
+            const item = document.createElement("div");
+            item.className = "recommendation-item";
+
+            item.innerHTML = `
+                <strong>${escapeHTML(finding.title || "Recommendation")}</strong>
+                ${escapeHTML(finding.recommendation)}
+            `;
+
+            container.appendChild(item);
+
+        });
+
+        if (currentRecommendations.length > 5) {
+
+            actions.style.display = "flex";
+
+            button.textContent = showAllRecommendations
+                ? "Show Less"
+                : `View All Recommendations (${currentRecommendations.length})`;
+
+        } else {
+
+            actions.style.display = "none";
+
+        }
+    }
+
+
+    document.getElementById("viewRecommendationsButton").addEventListener(
+        "click",
+        () => {
+
+            showAllRecommendations = !showAllRecommendations;
+
+            renderRecommendations();
+
+        }
+    );
+
+
+    // EXPORT MARKED DATASET
+
+    function exportReport() {
+
+        if (!selectedDatasetId) return;
+
+        window.location.href = `/api/export/${selectedDatasetId}`;
+    }
+
+</script>
+{% endblock %}

@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Environment and secrets
+.env
+.env.*
+.datalens_session_secret
+
+# Temporary application files
+uploads/*
+!uploads/.gitkeep
+
+reports/*
+!reports/.gitkeep
+
+exports/*
+!exports/.gitkeep
+
+metadata/*
+!metadata/.gitkeep
+
+# Generated files
+data_profile.json
+quality_report.json
+approvals.json
