@@ -115,15 +115,18 @@ def create_styled_excel_export(df, findings, output_path):
         for index, column in enumerate(marked_df.columns)
     }
 
+    max_row = len(marked_df) + 1
+
     for finding in findings:
 
         rule_id = finding.get("rule_id", "")
         classification = finding.get("classification", "review")
 
-        if classification == "issue" or rule_id == "DQ002":
-            fill = red_fill
-        else:
-            fill = orange_fill
+        fill = (
+            red_fill
+            if classification == "issue" or rule_id == "DQ002"
+            else orange_fill
+        )
 
         affected_columns = finding.get("affected_columns", [])
         affected_rows = finding.get("affected_row_positions", [])
@@ -142,14 +145,11 @@ def create_styled_excel_export(df, findings, output_path):
                 except (TypeError, ValueError):
                     continue
 
-                if 2 <= excel_row <= worksheet.max_row:
-
-                    cell = worksheet.cell(
+                if 2 <= excel_row <= max_row:
+                    worksheet.cell(
                         row=excel_row,
                         column=column_number
-                    )
-
-                    cell.fill = fill
+                    ).fill = fill
 
     for column_number, column_name in enumerate(
         marked_df.columns,
@@ -158,28 +158,33 @@ def create_styled_excel_export(df, findings, output_path):
 
         if str(column_name).startswith("DataLens_"):
 
-            for row_number in range(2, worksheet.max_row + 1):
-
-                cell = worksheet.cell(
+            for row_number in range(2, max_row + 1):
+                worksheet.cell(
                     row=row_number,
                     column=column_number
-                )
-
-                cell.fill = annotation_fill
+                ).fill = annotation_fill
 
     worksheet.freeze_panes = "A2"
     worksheet.auto_filter.ref = worksheet.dimensions
 
-    for column_number, column_cells in enumerate(
-        worksheet.columns,
+    # Optimized column width calculation
+    sample_size = min(len(marked_df), 200)
+
+    for column_number, column_name in enumerate(
+        marked_df.columns,
         start=1
     ):
 
-        max_length = 0
+        values = marked_df.iloc[:sample_size, column_number - 1]
 
-        for cell in column_cells:
-            value = "" if cell.value is None else str(cell.value)
-            max_length = max(max_length, len(value))
+        max_length = max(
+            [len(str(column_name))]
+            + [
+                len(str(value))
+                for value in values
+                if value is not None and not pd.isna(value)
+            ]
+        )
 
         worksheet.column_dimensions[
             get_column_letter(column_number)
@@ -220,7 +225,6 @@ def create_styled_excel_export(df, findings, output_path):
     legend.column_dimensions["B"].width = 55
 
     workbook.save(output_path)
-
 
 # =========================================================
 # HELPER FUNCTIONS
